@@ -1,3 +1,3 @@
-# CSY111's wiki
+ CSY111's wiki
 
 ## [Programming](https://github.com/CSY111/note/wiki/Programming)
