@@ -3,7 +3,11 @@
 
 ## [Programming](https://github.com/CSY111/note/wiki/Programming)
 
-![金所炫](https://github.com/CSY111/note/blob/master/images/2-jpeg.jpg)  
-[[https://github.com/CSY111/note/blob/master/images/2-jpeg.jpg | title = 金所炫 | height = 100px | alt = 金所炫 | id = kim]]
+![金所炫][kimsohuyn]  
 
-<img src = "https://github.com/CSY111/note/blob/master/images/2-jpeg.jpg" alt = "金所炫" title = "金所炫" align = "right" height = "100px" id = "kim"/>
+sfsfdsfdsfsdfsfsfsfsdfdsfsf发士大夫撒是  
+
+
+![金所炫][kimsohuyn]
+
+[kimsohuyn]:https://github.com/CSY111/note/blob/master/images/2-jpeg.jpg "金所炫"
