@@ -10,3 +10,6 @@
 
 [[https://github.com/CSY111/note/blob/master/images/2-jpeg.jpg|height = 100px]]  
 
+<img src="https://github.com/CSY111/note/blob/master/images/2-jpeg.jpg" alt="金所炫" title="金所炫" height="100px" />
+
+
