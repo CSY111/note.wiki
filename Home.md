@@ -8,6 +8,6 @@
 sfsfdsfdsfsdfsfsfsfsdfdsfsf发士大夫撒是  
 
 
-![金所炫][kimsohuyn]
+![金所炫][img{100*100}][kimsohuyn]
 
-[kimsohuyn]:[img{100*100}]https://github.com/CSY111/note/blob/master/images/2-jpeg.jpg "金所炫"
+[kimsohuyn]:https://github.com/CSY111/note/blob/master/images/2-jpeg.jpg "金所炫"
