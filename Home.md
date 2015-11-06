@@ -3,5 +3,5 @@
 
 ## [Programming](https://github.com/CSY111/note/wiki/Programming)
 
-![金所炫](https://github.com/CSY111/note/blob/master/images/2-jpeg.jpg)  
+![金所炫](../blob/master/images/2-jpeg.jpg)  
 [[https://github.com/CSY111/note/blob/master/images/2-jpeg.jpg | title = 金所炫 | height = 100px | alt = 金所炫]]
