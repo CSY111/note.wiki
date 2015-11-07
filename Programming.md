@@ -2,11 +2,10 @@
 一. 安装 git
 在 windows 下安装 git
 msysgit 是 windows 版的 Git , 从 http://msysgit.github.io/ 下载，
-默认安装即可。安装完后运行家目录下的 Git Bash
-
+默认安装即可。安装完后运行家目录下的 Git Bash  
 因为 git 是分布式系统，所以先自报家门  
-git config --global user.name "Your Name"  
-git config --global user.email "email@example.com"
+`git config --global user.name "Your Name"`
+`git config --global user.email "email@example.com"`
 
 二. 创建版本库
   1. 创建版本库  
