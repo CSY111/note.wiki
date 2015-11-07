@@ -1,6 +1,6 @@
 ## using git
-一. 安装 git  
-1. 在 windows 下安装 git
+一. 安装 git
+  1. 在 windows 下安装 git  
 msysgit 是 windows 版的 Git , 从 http://msysgit.github.io/ 下载，
 默认安装即可。安装完后运行家目录下的 Git Bash  
 因为 git 是分布式系统，所以先自报家门  
@@ -34,29 +34,25 @@ msysgit 是 windows 版的 Git , 从 http://msysgit.github.io/ 下载，
   12. 从版本库中删除文件  
 `git rm file`
 
-四. 远程仓库  
-1. 在 github 网站注册， 需要一点设置
+四. 远程仓库
+  1. 在 github 网站注册， 需要一点设置
   1> 创建 SSH Key
   在用户主目录下，看看有没有.ssh目录。如果有，再看看这个目录下有没有id_rsa和id_rsa.pub这两个文件。如果已经有了，可直接跳到下一步；如果没有，打开 Shell（Windows下打开Git Bash），创建SSH Key：  
 	`$ ssh-keygen -t rsa -C "youremail@example.com"`
   2> 登陆GitHub，打开“Account settings”，“SSH Keys”页面,
 然后，点“Add SSH Key”，填上任意Title，在Key文本框里粘贴id_rsa.pub文件的内容：  
 点“Add Key”，你就应该看到已经添加的Key：  
-	
   2. 添加远程库
-	1> 关联本地仓库和远程仓库
-	$ git remote add origin git@github.com:{github_no}/learngit.git
-	添加后，git 默认的远程库的名字是 origin
-
-	2> 把本地库的分支推送到远程库 (第一次)
-	git push -u origin master
-
-	3> 以后每次本地提交后，若要推送到远程库
-	git push origin master
-
+  1> 关联本地仓库和远程仓库  
+`$ git remote add origin git@github.com:{github_no}/learngit.git`  
+添加后，git 默认的远程库的名字是 origin
+  2> 把本地库的分支推送到远程库 (第一次)  
+`git push -u origin master`
+  3> 以后每次本地提交后，若要推送到远程库  
+`git push origin master`
   3. 从远程库克隆  
-`git clone git@github.com:{github_no}/gitskills.git (SSH 支持的原生 git 协议)`
-或者
+`git clone git@github.com:{github_no}/gitskills.git (SSH 支持的原生 git 协议)`  
+或者  
 `git clone https://github.com/{github_no}/gitskills.git (https 协议)`
 
 五. 分支管理
