@@ -42,13 +42,13 @@ msysgit 是 windows 版的 Git , 从 http://msysgit.github.io/ 下载，
   2> 登陆GitHub，打开“Account settings”，“SSH Keys”页面,
 然后，点“Add SSH Key”，填上任意Title，在Key文本框里粘贴id_rsa.pub文件的内容：  
 点“Add Key”，你就应该看到已经添加的Key：  
-  2. 添加远程库
-    1> 关联本地仓库和远程仓库  
+  2. 添加远程库  
+  1> 关联本地仓库和远程仓库  
 `$ git remote add origin git@github.com:{github_no}/learngit.git`  
 添加后，git 默认的远程库的名字是 **origin**  
-    2> 把本地库的分支推送到远程库 (第一次)  
+  2> 把本地库的分支推送到远程库 (第一次)  
 `git push -u origin master`  
-    3> 以后每次本地提交后，若要推送到远程库  
+  3> 以后每次本地提交后，若要推送到远程库  
 `git push origin master`  
   3. 从远程库克隆  
 `git clone git@github.com:{github_no}/gitskills.git (SSH 支持的原生 git 协议)`  
