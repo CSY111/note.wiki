@@ -38,7 +38,7 @@ msysgit 是 windows 版的 Git , 从 http://msysgit.github.io/ 下载，
   1. 在 github 网站注册， 需要一点设置  
   1> 创建 SSH Key
   在用户主目录下，看看有没有.ssh目录。如果有，再看看这个目录下有没有id_rsa和id_rsa.pub这两个文件。如果已经有了，可直接跳到下一步；如果没有，打开 Shell（Windows下打开Git Bash），创建SSH Key：  
-	`$ ssh-keygen -t rsa -C "youremail@example.com"`
+	`$ ssh-keygen -t rsa -C "youremail@example.com"`  
   2> 登陆GitHub，打开“Account settings”，“SSH Keys”页面,
 然后，点“Add SSH Key”，填上任意Title，在Key文本框里粘贴id_rsa.pub文件的内容：  
 点“Add Key”，你就应该看到已经添加的Key：  
