@@ -121,13 +121,13 @@ bin/
 !/bin/demo.class  
   2. 配置别名  
   2.1> 在用户家目录下有个 .gitconfig 文件，它是全局配置文件，在其中添加内容配置别名  
-`<alias>  
-	co = checkout  
-	ci = commit  
-	br = branch  
-	st = status  
-	la = log -1  
-	lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit`  
+`<alias>`  
+  `co = checkout`  
+  `ci = commit`  
+  `br = branch`  
+  `st = status`  
+  `la = log -1`  
+  `lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue <%an>%Creset' --abbrev-commit`  
   2.2> 在 .git/config 中配置的别名是针对该库的  
   2.3> 也有通过命令来配置  
 加 --global 全局：  
