@@ -8,4 +8,7 @@
 
 <img src="https://raw.githubusercontent.com/CSY111/note/master/images/2-jpeg.jpg"  width = "100" title="jinsuoxuan" />
 
+![kimsohyun][1]
+[1]:https://github.com/CSY111/note/blob/master/images/2-jpeg.jpg
+
 
