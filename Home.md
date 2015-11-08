@@ -6,4 +6,6 @@
 
 [[https://raw.githubusercontent.com/CSY111/note/master/images/2-jpeg.jpg]]
 
+<img src="https://raw.githubusercontent.com/CSY111/note/master/images/2-jpeg.jpg"  width = "100" title="jinsuoxuan" />
+
 
