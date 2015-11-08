@@ -11,6 +11,5 @@
 ![kimsohyun][1]
 [1]:https://github.com/CSY111/note/blob/master/images/2-jpeg.jpg "金所炫"
 
-![kim](file:///G:/entertainment/images/kim_so_hyun/1aec9830.jpg)
 
 
