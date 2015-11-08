@@ -4,7 +4,7 @@
 
 ![aa](https://raw.githubusercontent.com/CSY111/note/master/images/2-jpeg.jpg)
 
-[[https://raw.githubusercontent.com/CSY111/note/master/images/2-jpeg.jpg | height = 100]]
+[[https://raw.githubusercontent.com/CSY111/note/master/images/2-jpeg.jpg | height = 100px ]]
 
 <img src="https://raw.githubusercontent.com/CSY111/note/master/images/2-jpeg.jpg"  width = "100" title="jinsuoxuan" />
 
