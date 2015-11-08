@@ -84,7 +84,7 @@ git 鼓励大量使用分支
 `git checkout -b dev origin/dev`  
   5.2> 从本地推送分支使用  
 `git push origin branch-name`  
-如果推送失败，先用 git-pull 抓取远程的更新
+如果推送失败，先用 git-pull 抓取远程的更新  
   5.3> 若 git-pull 失败，就需要先建立本地分支和远程分支的关联  
 `git branch --track/--set-upstream-to branch-name origin/branch-name`  
 
