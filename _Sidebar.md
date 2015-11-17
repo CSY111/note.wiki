@@ -1,8 +1,8 @@
 # CSY111's wiki
 
 
-## [Home](https://github.com/CSY111/note/wiki)
-## [Programming](https://github.com/CSY111/note/wiki/Programming)
+## [Home][home]
+## [Programming][programming]
 ### [Using GIt](#using_git)
 ### [Mybatis](#mybatis)
 - [1. 什么是 mybatis](#mybatis_1)  
@@ -12,4 +12,6 @@
 
 ### [3. 在 vmware 中安装 linux 版 oracle11g2](https://github.com/CSY111/note/wiki/mybatis)
 
-[去 aa 处](#aa)
+
+[home]:https://github.com/CSY111/note/wiki
+[programming]:https://github.com/CSY111/note/wiki/Programming
