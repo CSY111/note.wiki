@@ -193,6 +193,10 @@ try {
 ```
 
 [去 aa 处](#aa)
-[去 mybatis 处](#mybatis)
+[去 mybatis 处](#mybatis)  
+&ensp;abcd  
+&emsp;abcd  
+&nbsp;<img id="smile" src="https://s.tylingsoft.com/emoji-icons/smile.png" width="18"/>
+![bb][#smile]
 
 [title]:https://raw.githubusercontent.com/CSY111/note/master/images/icons/compose.png

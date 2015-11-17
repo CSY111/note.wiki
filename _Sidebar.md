@@ -1,6 +1,7 @@
 # CSY111's wiki
 
 
+## [Home](https://github.com/CSY111/note/wiki)
 ## [Programming](https://github.com/CSY111/note/wiki/Programming)
 ### [Using GIt](#using_git)
 ### [Mybatis](#mybatis)
