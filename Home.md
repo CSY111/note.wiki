@@ -3,6 +3,4 @@
 
 ## [Programming](https://github.com/CSY111/note/wiki/Programming)
 
-![alt kimsohuyn](https://CSY111/note.wiki/images/2-jpeg.jpg)
-
 
