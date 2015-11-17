@@ -137,12 +137,12 @@ bin/
 
 
 ***  
-# <span id='mybatis'>Mybatis</span>
-## 1. 什么是 mybatis ？
+# <span id='mybatis' color='red'>Mybatis</span>
+## <span id='什么是 mybatis'>1. 什么是 mybatis ？</span>
 - mybatis 是持久层框架，它支持定制 sql ， 存储过程和高级映射。它可以使用 **xml 文件**或者**注解**来配置和映射**基本数据类型**，**Map 接口**和 **POJO 对象**。
   
   
-## 2. 几个核心对象的作用域和生命周期
+## <span id='几个核心对象的作用域和生命周期'>2. 几个核心对象的作用域和生命周期</span>
 ### 2.1 SqlSessionFactoryBuilder
 - 它的使命就是仅仅创建 SqlSessionFactory ， 之后可以马上扔掉。  
 - 因此，SqlSessionFactoryBuilder 的实例的作用域最好是 **Method Scope** (i.e. 方法的局部变量)。
@@ -190,3 +190,5 @@ try {
 } 
 ```
 
+
+[title]:https://raw.githubusercontent.com/CSY111/note/master/images/icons/compose.png
