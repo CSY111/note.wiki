@@ -58,7 +58,7 @@ yum update
 ```
 
 ### 4. 确定操作系统需求
-* 4.1 创建必要的组
+#### 4.1 创建必要的组
   - The Oracle Inventory group (typically, oinstall)
   - The OSDBA group (typically, dba)
   - The Oracle software owner (typically, oracle)
@@ -146,14 +146,14 @@ endif
 ```
 
 ### 7. 配置 oracle 用户的环境
-* 7.1 配置 umask
+#### 7.1 配置 umask
 ```
 $ su - oracle
 $ vi .bash_profile
 umask 022
 $ . ./.bash_profile
 ```
-* 7.2 配置 DISPLAY
+#### 7.2 配置 DISPLAY
 ```
 $ vi ~/.bash_profile
 ---本地安装
