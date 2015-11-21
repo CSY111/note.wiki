@@ -4,9 +4,9 @@
 
 * <a href="#summary">概述</a>
 * <a href="#pre_work">准备工作</a>
-* [安装 wmware](#install_vmware)
-* [安装 centos](#install_centos)
-* [安装 oracle](#install_oracle)
+* <a href="#install_vmware">安装 wmware</a>
+* <a href="#install_centos">安装 centos</a>
+* <a href="#install_oracle">安装 oracle</a>
 
 ## <a name="summay">概述</a>
   - 主机操作系统是 windows ， 通过 vmware 跑 linux ， 现要在 linux 中安装 oracle11g2
@@ -16,10 +16,10 @@
 - centos 7 映像文件
 - oracle11g2 
 
-## <span id="install_vmware">安装 wmware</span>
+## <a name="install_vmware">安装 wmware</a>
 在主从机的网络关系时，选择 host-only 模式。
 
-## <span id="install_centos">安装 centos</span>
+## <a name="install_centos">安装 centos</a>
 安装无问题, 对于 host-only 模式，在配置网络一定要记住：
 1. 确认宿主机连接外网的方式：无线网卡还是有线连接。
 2. 在上一步相应的网卡中设置打开共享，选择虚拟网卡 wmnet1 。
@@ -32,7 +32,7 @@
 9. 测试连通。  
 `ping www.163.com`
 
-## <span id="install_oracle">安装 oracle</span>
+## <a name="install_oracle">安装 oracle</a>
 ### 1. 以 root 身份登录
 ### 2. 确定硬件需求
 ### 3. 确定软件需求
