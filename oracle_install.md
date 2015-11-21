@@ -2,13 +2,13 @@
 
 `更新时间 2015/11/20`
 
-* <a href="summary">概述</a>
+* <a href="#summary">概述</a>
 * [准备工作](#pre_work)
 * [安装 wmware](#install_vmware)
 * [安装 centos](#install_centos)
 * [安装 oracle](#install_oracle)
 
-## <a name="#summay">概述</a>
+## <a name="summay">概述</a>
   - 主机操作系统是 windows ， 通过 vmware 跑 linux ， 现要在 linux 中安装 oracle11g2
   
 ## <span id="pre_work">准备工作</span>
