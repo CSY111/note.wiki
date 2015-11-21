@@ -70,7 +70,7 @@ groupadd oinstall
 groupadd dba
 ```
 
-* 4.2 创建用户(比如 oracle)
+#### 4.2 创建用户(比如 oracle)
   - 查看是否已经存在 oralce 用户
     * `# id oracle`
   - 若存在，确保 oracle 用户类似如下所示：
