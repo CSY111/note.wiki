@@ -2,7 +2,7 @@
 
 `更新时间 2015/11/20`
 
-* <a name='summary">概述</a>
+* <a name="summary">概述</a>
 * [准备工作](#pre_work)
 * [安装 wmware](#install_vmware)
 * [安装 centos](#install_centos)
