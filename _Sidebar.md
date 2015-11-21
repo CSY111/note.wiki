@@ -16,4 +16,4 @@
 [home]:https://github.com/CSY111/note/wiki
 [programming]:https://github.com/CSY111/note/wiki/Programming
 [mybatis]:https://github.com/CSY111/note/wiki/mybatis
-[oracle_install](https://github.com/CSY111/note/wiki/oracle_install)
+[oracle_install]:https://github.com/CSY111/note/wiki/oracle_install
