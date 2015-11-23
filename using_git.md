@@ -4,8 +4,10 @@
 msysgit 是 windows 版的 Git , 从 http://msysgit.github.io/ 下载，
 默认安装即可。安装完后运行家目录下的 Git Bash  
 因为 git 是分布式系统，所以先自报家门  
-`git config --global user.name "Your Name"`  
-`git config --global user.email "email@example.com"`
+```
+git config --global user.name "Your Name" 
+git config --global user.email "email@example.com"
+```
 
 二. 创建版本库
   1. 创建版本库  
@@ -58,12 +60,14 @@ msysgit 是 windows 版的 Git , 从 http://msysgit.github.io/ 下载，
 五. 分支管理  
   1. 创建与合并分支  
 git 鼓励大量使用分支  
-查看分支： `git branch`  
-创建分支： `git branch <name>`  
-切换分支： `git checkout <name>`  
-创建+切换分支： `git checkout -b <name>`  
-合并某分支到当前分支： `git merge <name>`  
-删除分支： `git branch -d <name>`  
+```
+查看分支： git branch
+创建分支： git branch <name>
+切换分支： git checkout <name>
+创建+切换分支： git checkout -b <name>
+合并某分支到当前分支： git merge <name>
+删除分支： git branch -d <name>
+```
   2. 分支管理策略  
 合并分支时，加上 --no-ff 参数禁用 fast forward 模式来进行普通模式合并。合并后的历史有分支，能看出曾经做过合并，且在merge
 时会生成一个新的 commit  
@@ -105,8 +109,10 @@ git 鼓励大量使用分支
   2.3> 删除一个本地标签  
 `git tag -d <tagname>`  
   2.3> 删除一个远程标签  
-`git tag -d <tagname>`  
-`git push origin :refs/tags/<tagname>`  
+```
+git tag -d <tagname>
+git push origin :refs/tags/<tagname>
+```
 
 七 配置 git  
   1. 忽略特殊文件  
@@ -133,5 +139,3 @@ bin/
 加 --global 全局：  
 `git config --global alias.co 'checkout'`  
 不加 --global 则针对某库
-
-

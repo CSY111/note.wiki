@@ -1,14 +1,21 @@
 # <span id="mybatis">Mybatis</span>
-## 1. 什么是 mybatis ？
+* <a href="#whatismybatis">什么是 mybatis</a>
+* <a href="#importantOBJ">几个核心对象对象的作用域和生命周期</a>
+  * <a href="#SqlSessionFactoryBuilder">SqlSessionFactoryBuilder</a>
+  * <a href="#SqlSessionFactory">SqlSessionFactory</a>
+  * <a href="#SqlSession">SqlSession</a>
+  * <a href="#MapperIns">Mapper Instance</a>
+
+## <a name="whatismybatis">1. 什么是 mybatis ？</a>
 - mybatis 是持久层框架，它支持定制 sql ， 存储过程和高级映射。它可以使用 **xml 文件**或者**注解**来配置和映射**基本数据类型**，**Map 接口**和 **POJO 对象**。
   
   
-## 2. 几个核心对象的作用域和生命周期
-### 2.1 SqlSessionFactoryBuilder
+## <a name="importantOBJ">2. 几个核心对象的作用域和生命周期</a>
+### <a name="SqlSessionFactoryBuilder">2.1 SqlSessionFactoryBuilder</a>
 - 它的使命就是仅仅创建 SqlSessionFactory ， 之后可以马上扔掉。  
 - 因此，SqlSessionFactoryBuilder 的实例的作用域最好是 **Method Scope** (i.e. 方法的局部变量)。
 
-### 2.2 SqlSessionFactory
+### <a name="SqlSessionFactory">2.2 SqlSessionFactory</a>
 - SqlSessionFactory 一旦被创建了，就应该存在于应用执行的整个周期。  
 - 所以，它的作用域最好是 **Application Scope**。  
 - 比如，可以通过**单实例模式**来实现。 
@@ -19,7 +26,7 @@ InputStream inputStream = Resource.getResourceAsStream(resource);
 SqlSessionFactory session = new         SqlSessionFactoryBuilder().build(inputStream);
 ```
 
-### 2.3 SqlSession  
+### <a name="SqlSession">2.3 SqlSession</a>
 - SqlSession 是线程不安全的，每一个线程应该拥有自己的一个 SqlSession 实例。
 - 因此， SqlSession 的作用域最好是 **Request Scope** ，或者 ** Method Scope** 。  
 - 永远不要把 SqlSession 的实例作为静态字段或者类的实例变量。
@@ -34,7 +41,7 @@ try {
 }
 ```
 
-### 2.4 Mapper Instances
+### <a name="MapperIns">2.4 Mapper Instances</a>
 * Mapper 是用来绑定 Statement 的接口。  
 * Mapper 的实例是通过 SqlSession 获取的。  
 * 从技术上来说，Mapper 和 SqlSession 可以是一样的作用域，但是在 Request Scope 管理太多的资源是不合适的。  
@@ -51,3 +58,52 @@ try {
 } 
 ```
 
+
+### 多对多映射
+
+
+### 延迟加载
+需求：查询订单和该订单的用户，要求用户在需要时才加载。
+* mybatis-config.xml:
+
+```
+<settings>
+	<setting name="lazyLoadingEnabled" value="true"/>
+	<setting name="aggressiveLazyLoading" value="false"/>
+</settings
+```
+
+* OrderMapper.xml:
+```
+<mapper namespace="com.csy.mybatis.mapper.OrderMapper">
+
+  <resultMap type="com.csy.mybatis.po.Order" id="findOrderUserLazyLoadResultMap">
+    <id column="order_id" property="orderId" />
+    <result column="order_status" property="orderStatus" />
+    <result column="order_num" property="orderNum" />
+    <result column="order_time" property="orderTime" />
+    <result column="order_amount" property="orderAmount" />
+    <result column="user_id_fk" property="userIdFK" />
+    
+        <!-- 配置延迟加载 -->
+      <association property="user" javaType="com.csy.mybatis.po.User" 
+        select="getUserById" column="user_id_fk">
+      </association>
+      
+  </resultMap>
+	
+	<select id="findOrderUserLazyLoad" resultMap="findOrderUserLazyLoadResultMap">
+		SELECT *
+		FROM bs_order
+	</select>
+	
+	<select id="getUserById" parameterType="int" resultType="user">
+		SELECT * 
+		FROM bs_user 
+		WHERE id = #{id}
+	</select>
+</mapper>
+```
+
+### 一级缓存和二级缓存
+![查询缓存](https://github.com/CSY111/note/images/mybatis/cache.png)
