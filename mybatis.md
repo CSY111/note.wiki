@@ -106,4 +106,4 @@ try {
 ```
 
 ### 一级缓存和二级缓存
-![查询缓存](https://github.com/CSY111/note/images/mybatis/cache.png)
+![查询缓存](https://raw.githubusercontent.com/CSY111/note/master/images/mybatis/cache.PNG)
