@@ -22,7 +22,7 @@
   * <a href="#foreach">foreach</a>
   * <a href="#bind">bind</a>
   * <a href="#multi-db">multi-db vendor support</a>
-  * <a href="#pluggable script">pluggable scripting languages for dynamic SQL</a>
+  * <a href="#pluggable_script">pluggable scripting languages for dynamic SQL</a>
 
 ## <a name="whatismybatis">什么是 mybatis ？</a>
 - mybatis 是持久层框架，它支持定制 sql ， 存储过程和高级映射。它可以使用 **xml 文件**或者**注解**来配置和映射**基本数据类型**，**Map 接口**和 **POJO 对象**。
@@ -282,7 +282,7 @@ public class User {
   </insert>    
 ```
 
-### <a name="pluggable script">7. pluggable scripting languages for dynamic SQL</a>
+### <a name="pluggable_script">7. pluggable scripting languages for dynamic SQL</a>
 - 7.1 可以通过实现下面的接口来插入一个脚本语言
 ```java
 public interface LanguageDriver {
