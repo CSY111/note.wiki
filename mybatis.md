@@ -23,11 +23,15 @@
   * <a href="#bind">bind</a>
   * <a href="#multi-db">multi-db vendor support</a>
   * <a href="#pluggable_script">pluggable scripting languages for dynamic SQL</a>
+  * <a href="#logging">logging</a>
 
+ 
+
+---
 ## <a name="whatismybatis">什么是 mybatis ？</a>
 - mybatis 是持久层框架，它支持定制 sql ， 存储过程和高级映射。它可以使用 **xml 文件**或者**注解**来配置和映射**基本数据类型**，**Map 接口**和 **POJO 对象**。
   
-  
+---
 ## <a name="importantOBJ">几个核心对象的作用域和生命周期</a>
 ### <a name="SqlSessionFactoryBuilder">1. SqlSessionFactoryBuilder</a>
 - 它的使命就是仅仅创建 SqlSessionFactory ， 之后可以马上扔掉。  
@@ -76,6 +80,7 @@ try {
 } 
 ```
 
+---
 ## <a name="config">配置文件</a>
 **<a name="globalConfig">全局配置文件结构</a>**  
 ![全局配置文件结构](https://raw.githubusercontent.com/CSY111/note/master/images/mybatis/globalConfig.PNG)
@@ -189,8 +194,7 @@ public class User {
 </environments> 
 ```
 
-
-
+---
 ## <a name="dynamicSql">Dynamic SQL</a>
 ```
 •  if 
@@ -315,9 +319,11 @@ public interface LanguageDriver {
 
 
 
+---
 ## 多对多映射
 
 
+---
 ## 延迟加载
 需求：查询订单和该订单的用户，要求用户在需要时才加载。
 * mybatis-config.xml:
@@ -360,11 +366,82 @@ public interface LanguageDriver {
 </mapper>
 ```
 
+---
 ## 一级缓存和二级缓存
 ![查询缓存](https://raw.githubusercontent.com/CSY111/note/master/images/mybatis/cache.PNG)
 
-1. 一级缓存  
+### 1. 一级缓存  
+- 默认开启，不用配置
 ![一级缓存](https://raw.githubusercontent.com/CSY111/note/master/images/mybatis/local_cache.PNG)
 
-2. 二级缓存  
+### 2. 二级缓存  
 ![二级缓存](https://raw.githubusercontent.com/CSY111/note/master/images/mybatis/second_level_cache.PNG)
+
+- 2.1 开启 **mabaits自带的** 二级缓存：在 mapper.xml 中
+```xml
+<mapper namespace="com.csy.mybatis.mapper.UserMapper">
+	<cache />
+	
+	<select id="getUserById" parameterType="int" resultType="user">
+		SELECT *
+		FROM bs_user
+		WHERE id = #{value};
+	</select>
+</mapper>
+```
+
+- 2.2 开启 **ehcache** 二级缓存：
+  - 加入 jar 包
+  - 在 mapper.xml 中
+```xml
+<mapper namespace="com.csy.mybatis.mapper.UserMapper">
+	<cache type="org.mybatis.caches.ehcache.EhcacheCache"/>
+	
+	<select id="getUserById" parameterType="int" resultType="user">
+		SELECT *
+		FROM bs_user
+		WHERE id = #{value};
+	</select>
+</mapper>
+```
+  - 在 classpath 下加入 ehcache.xml 配置文件
+
+---
+## <a name="logging">logging</a>
+### 1. mybatis 的日志工厂会按照以下顺序搜寻并使用该日志
+```
+• SLF4J 
+• Apache Commons Logging 
+• Log4j 2 
+• Log4j 
+• JDK logging
+```
+### 2. 有些软件内嵌了日志。
+比如 Tomcat, WebSphere 自带 Commons Logging ， 这样你配置的 Log4j 就会默认被 mybatis 忽略。要想使用 Log4j ，需要做额外的工作：
+- 在 mybatis-config.xml 中，
+```xml
+  <configuration> 
+     <settings> 
+        ... 
+        <setting name="logImpl" value="LOG4J"/> 
+        ... 
+     </settings> 
+  </configuration> 
+```
+其他可用的值为： 
+```
+SLF4J, LOG4J, LOG4J2, JDK_LOGGING, COMMONS_LOGGING, 
+    STDOUT_LOGGING, NO_LOGGING
+```
+* 2.1 加相应的 jar 包
+* 2.2 创建 log4j.properties 文件，放到 **类路径** 或 **WEB-INF/lib** 下：
+```properties
+  # Global logging configuration 
+  log4j.rootLogger=DEBUG, stdout 
+  # MyBatis logging configuration... 
+  log4j.logger.org.mybatis.example.BlogMapper=TRACE 
+  # Console output... 
+  log4j.appender.stdout=org.apache.log4j.ConsoleAppender 
+  log4j.appender.stdout.layout=org.apache.log4j.PatternLayout 
+  log4j.appender.stdout.layout.ConversionPattern=%5p [%t] - %m%n 
+```
