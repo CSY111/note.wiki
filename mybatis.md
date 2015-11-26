@@ -24,7 +24,10 @@
   * <a href="#multi-db">multi-db vendor support</a>
   * <a href="#pluggable_script">pluggable scripting languages for dynamic SQL</a>
   * <a href="#logging">logging</a>
-
+* <a href="#selectKey">获取主键</a>
+* <a href="#mybatis_spring">与 spring 整合</a>
+* <a href="#autoGenerator">mybatis 逆向工程</a>
+  * <a href="#useAutoGenerator">使用步骤</a>
  
 
 ---
@@ -235,6 +238,7 @@ public class User {
 ```
 
 ### <a name="trim">3. trim (where, set)</a>
+- set
 ```xml
 <update id="updateAuthorIfNecessary"> 
   update Author 
@@ -247,19 +251,50 @@ public class User {
   where id=#{id} 
 </update> 
 ```
+- trim 最灵活，where 和 set 也可以用 trim 来实现
+```xml
+<insert id="insertSelective" parameterType="com.csy.ssm.po.Order">
+	<selectKey resultType="java.lang.Integer" keyProperty="orderId"
+		order="AFTER">
+		SELECT LAST_INSERT_ID()
+	</selectKey>
+	insert into bs_order
+	<trim prefix="(" suffix=")" suffixOverrides=",">
+		<if test="orderStatus != null">
+			order_status,
+		</if>
+		<if test="orderNum != null">
+			order_num,
+		</if>
+		<if test="userIdFK != null">
+			user_id_fk,
+		</if>
+	</trim>
+	<trim prefix="values (" suffix=")" suffixOverrides=",">
+		<if test="orderStatus != null">
+			#{orderStatus,jdbcType=INTEGER},
+		</if>
+		<if test="orderNum != null">
+			#{orderNum,jdbcType=VARCHAR},
+		</if>
+		<if test="userIdFK != null">
+			#{userIdFK,jdbcType=INTEGER},
+		</if>
+	</trim>
+</insert>
+```
 
 ### <a name="foreach">4. foreach</a>
 ```xml
-<update id="updateAuthorIfNecessary"> 
-  update Author 
-    <set> 
-       <if test="username != null">username=#{username},</if> 
-       <if test="password != null">password=#{password},</if> 
-       <if test="email != null">email=#{email},</if> 
-       <if test="bio != null">bio=#{bio}</if> 
-    </set> 
-  where id=#{id} 
-</update> 
+<select id="selectPostIn" resultType="domain.blog.Post"> 
+  SELECT * 
+  FROM POST P 
+  WHERE ID in 
+  <foreach item="item" index="index" collection="list" 
+        open="(" separator="," close=")"> 
+           #{item} 
+  </foreach> 
+</select> 
 ```
 
 ### <a name="bind">5. bind</a>
@@ -377,7 +412,14 @@ public interface LanguageDriver {
 ### 2. 二级缓存  
 ![二级缓存](https://raw.githubusercontent.com/CSY111/note/master/images/mybatis/second_level_cache.PNG)
 
-- 2.1 开启 **mabaits自带的** 二级缓存：在 mapper.xml 中
+- 2.1 二级缓存总开关：在 mybatis-config.xml 中
+```xml
+<settings>
+	<setting name="cacheEnabled" value="true"/>
+</settings>
+```
+
+- 2.2 开启 **mabaits自带的** 二级缓存：在要使用二级缓存的相应的 mapper.xml 中
 ```xml
 <mapper namespace="com.csy.mybatis.mapper.UserMapper">
 	<cache />
@@ -390,7 +432,7 @@ public interface LanguageDriver {
 </mapper>
 ```
 
-- 2.2 开启 **ehcache** 二级缓存：
+- 2.3 开启 **ehcache** 二级缓存：
   - 加入 jar 包
   - 在 mapper.xml 中
 ```xml
@@ -445,3 +487,261 @@ SLF4J, LOG4J, LOG4J2, JDK_LOGGING, COMMONS_LOGGING,
   log4j.appender.stdout.layout=org.apache.log4j.PatternLayout 
   log4j.appender.stdout.layout.ConversionPattern=%5p [%t] - %m%n 
 ```
+
+---
+## <a name="selectKey">获取主键</a>
+```xml
+<insert id="insertUser" parameterType="user">
+	insert into users(name, address, phone) values(#{name}, #{address},
+	#{phone})
+	<selectKey keyProperty="id" order="AFTER" resultType="Integer">
+		select
+		last_insert_id()
+	</selectKey>
+</insert>
+```
+
+1. 对于有自增功能的数据库来说，比如 mysql ， sqlserver ，执行 DML 语句之后才产生主键值，所以 order 的值为 **after**
+2. 对于 oracle ， oreder 的值为 **before**
+3. 获取主键的语句，也一定要有 **resultType**
+4. 不同数据库获取主键的方式如下：
+ 
+```
+Cloudscape	: VALUES IDENTITY_VAL_LOCAL()
+DB2	: VALUES IDENTITY_VAL_LOCAL()
+DB2_MF	: 
+SELECT IDENTITY_VAL_LOCAL() FROM SYSIBM.SYSDUMMY1
+Use this value for DB2 on zOS (Main Frames) and, in some cases, iSeries (AS/400)
+Derby	: VALUES IDENTITY_VAL_LOCAL()
+HSQLDB	: CALL IDENTITY()
+Informix	: select dbinfo('sqlca.sqlerrd1') from systables where tabid=1
+MySql	: SELECT LAST_INSERT_ID()
+SqlServer	: SELECT SCOPE_IDENTITY()
+SYBASE	: SELECT @@IDENTITY
+```
+
+---
+## <a name="mybatis_spring">与 spring 整合</a>
+### 1. 整合后，由 spring 来管理 sqlSessionFactory ，applicationContext.xml ：
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+		http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+		
+	<context:property-placeholder location="db.properties"/>	
+		
+		<!-- 配置 dbcp 数据源 -->
+	<bean id="dataSource" class="org.apache.commons.dbcp.BasicDataSource">
+		<property name="driverClassName" value="${jdbc.driver}"></property>
+		<property name="url" value="${jdbc.url}"></property>
+		<property name="username" value="${jdbc.username}"></property>
+		<property name="password" value="${jdbc.password}"></property>
+		<property name="maxActive" value="${maxActive}"></property>
+		<property name="maxIdle" value="${maxIdle}"></property>
+	</bean>
+	
+	<bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+		<!-- 加载 mybatis 的配置文件 -->
+		<property name="configLocation" value="mybatis/mybatis-config.xml"/> 
+		
+		<!-- 加载数据源 -->
+		<property name="dataSource" ref="dataSource"/>
+	</bean>
+	
+</beans>
+```
+
+
+### 2. 整合后，原始 dao 开发方法
+- 2.1 dao 接口：
+```java
+public interface UserDao {
+	public User findUserById(int id);
+}
+```
+
+- 2.2 dao 实现类：
+```java
+public class UserDaoImpl extends SqlSessionDaoSupport implements UserDao {
+	@Override
+	public User findUserById(int id) {
+		SqlSession session = this.getSqlSession();
+		User user = session.selectOne("test.findUserById", id);
+		return user;
+	}
+}
+```
+注意：
+  - 整合后，不再通过构造函数获取 SqlSessionFactory ，再获取 SqlSession，而是由 ioc 容器通过属性注入的方式注入 SqlSessionFactory，再获取 SqlSession 。
+  - 上面的操作一般通过将实现类继承 **SqlSessionDaoSupport** 来完成，于是可以直接在方法体内通过 **this.getSqlSession()** 来获取 SqlSession 对象。
+  - SqlSession 对象不再需要手动关闭。
+
+- 2.3 Mapper.xml 文件：
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="test">
+	<select id="findUserById" parameterType="int" resultType="user">
+		select * from bs_user where id = #{id}
+	</select>
+</mapper>
+```
+
+- 2.4 测试类 UserDaoTest.java:
+```java
+public class UserDaoTest {
+	private ApplicationContext ac;
+	
+	@Before
+	public void setUp() {
+		ac = new ClassPathXmlApplicationContext(
+				"classpath:spring/applicationContext.xml");
+	}
+	
+	@Test
+	public void testFindUserById() {
+		UserDao userDao = (UserDao) ac.getBean("userDao");
+		User user = userDao.findUserById(1);
+		System.out.println(user);
+	}
+}
+```
+
+### 3. 整合后， mapper 代理类开发方式
+- 3.1 规范：在同一个包下放置 mapper 接口和 mapper 配置文件
+![mapper 文件的规范](https://raw.githubusercontent.com/CSY111/note/master/images/mybatis/mapper_position.PNG)
+- 3.2 mapper 接口：
+```java
+public interface UserMapper {
+	public User findUserById(int id);
+}
+```
+- 3.3 mapper.xml :
+```xml
+<mapper namespace="com.csy.ssm.mapper.UserMapper">
+	<select id="findUserById" parameterType="int" resultType="user">
+		select * from bs_user where id = #{id}
+	</select>
+</mapper>
+```
+- 3.4 applicationContext.xml ：
+  - 3.4.1 一个一个地创建 mapper 代理对象 bean
+```xml
+<bean id="userMapper" class="org.mybatis.spring.mapper.MapperFactoryBean">
+	<property name="mapperInterface" value="com.csy.ssm.mapper.UserMapper"/>
+	<property name="sqlSessionFactory" ref="sqlSessionFactory"/>
+</bean>
+```
+实际开发中，这样手工创建大量 mapper 代理是行不通的。
+  - 3.4.2 通过扫描器 MapperScannerConfigurer 批量扫描，在 applicationContext.xml 中 ：
+```xml
+	<!-- mapper 批量扫描。从 mapper 包中扫描出 mapper 接口，自动创建 mapper 代理对象并在 spring 容器中注册 -->
+	<bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+		<property name="basePackage" value="com.csy.ssm.mapper" />
+
+		<!-- 若 spring 容器管理了多个 sqlSessionFactory ，则需要使用 sqlSessionFactoryBeanName 
+			来指定使用哪一个 dataSource ，注意要使用 value 来指定，而不是 ref -->
+		<property name="sqlSessionFactoryBeanName" value="sqlSessionFactory" />
+	</bean>
+```
+  - 3.4.3 MapperScannerConfigurer 还可以在扫描 mapper 时进行过滤，** markerInterface** 指定父接口，**annotationClass** 指定注解的名称。
+
+
+---
+## <a name="autoGenerator">mybatis 逆向工程</a>
+### <a name="useAutoGenerator">使用步骤</a>
+1. 通过在 java 程序中运行 xml 文件来自动生成有关代码
+  - 创建一个新 java 工程
+  - 加入 jar 包：mybatis 包，数据库驱动包，mybatis-generator-core-*version*.jar
+  - 从文档拷贝 xml 文件，并做相应修改：
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE generatorConfiguration
+  PUBLIC "-//mybatis.org//DTD MyBatis Generator Configuration 1.0//EN"
+  "http://mybatis.org/dtd/mybatis-generator-config_1_0.dtd">
+<generatorConfiguration>
+	<!-- <classPathEntry location="/Program Files/IBM/SQLLIB/java/db2java.zip" 
+		/> -->
+
+	<context id="MysqlTables" targetRuntime="MyBatis3">
+		<!-- <jdbcConnection driverClass="COM.ibm.db2.jdbc.app.DB2Driver" connectionURL="jdbc:db2:TEST" 
+			userId="db2admin" password="db2admin"> </jdbcConnection> -->
+		<jdbcConnection driverClass="com.mysql.jdbc.Driver"
+			connectionURL="jdbc:mysql://localhost:3306/book_store" userId="root"
+			password="">
+		</jdbcConnection>
+
+		<javaTypeResolver>
+			<property name="forceBigDecimals" value="false" />
+		</javaTypeResolver>
+
+		<javaModelGenerator targetPackage="com.csy.ssm.po"
+			targetProject=".\src">
+			<!-- 是否让 schema 作为包的后缀 -->
+			<property name="enableSubPackages" value="false" />
+			<property name="trimStrings" value="true" />
+		</javaModelGenerator>
+
+		<sqlMapGenerator targetPackage="com.csy.ssm.mapper"
+			targetProject=".\src">
+			<property name="enableSubPackages" value="false" />
+		</sqlMapGenerator>
+
+		<javaClientGenerator type="XMLMAPPER"
+			targetPackage="com.csy.ssm.mapper" targetProject=".\src">
+			<property name="enableSubPackages" value="false" />
+		</javaClientGenerator>
+
+		<table tableName="bs_book"></table>
+		<table tableName="bs_order_item"></table>
+		<table tableName="bs_user"></table>
+		<table tableName="bs_order" domainObjectName="Order">
+			<property name="useActualColumnNames" value="false" />
+			<generatedKey column="order_id" sqlStatement="MySql" identity="true" />
+			<columnOverride column="order_id" property="orderId" />
+			<columnOverride column="order_status" property="orderStatus" />
+			<columnOverride column="order_num" property="orderNum" />
+			<columnOverride column="order_time" property="orderTime" />
+			<columnOverride column="order_amount" property="orderAmount" />
+			<columnOverride column="user_id_fk" property="userIdFK" />
+		</table>
+
+		<!-- <table schema="DB2ADMIN" tableName="ALLTYPES" domainObjectName="Customer" 
+			> <property name="useActualColumnNames" value="true"/> <generatedKey column="ID" 
+			sqlStatement="DB2" identity="true" /> <columnOverride column="DATE_FIELD" 
+			property="startDate" /> <ignoreColumn column="FRED" /> <columnOverride column="LONG_VARCHAR_FIELD" 
+			jdbcType="VARCHAR" /> </table> -->
+
+	</context>
+</generatorConfiguration>
+```
+注意：
+    *  **enableSubPackages** 默认 true ，指是否添加 schema 作为后缀名。
+比如，你的方案名为 mysqladmin ，那么默认情况下包名就是 com.csy.ssm.mapper.mysqladmin 。当设为 false 时，就是 com.csy.ssm.mapper
+
+    * **identity** 为 true ，先执行 DML ，用在 mysql 等中。
+    * **identity** 为 false ，先要生成主键，用在 oracle 等中。
+  - 创建一个 java 类，复制文档中的 java 代码：
+```java
+public class Main {
+    	public static void main(String[] args) throws IOException,
+			XMLParserException, InvalidConfigurationException, SQLException,
+			InterruptedException {
+    		List<String> warnings = new ArrayList<String>();
+    		boolean overwrite = true;
+    		File configFile = new File("generatorConfig.xml");
+    		ConfigurationParser cp = new ConfigurationParser(warnings);
+    		Configuration config = cp.parseConfiguration(configFile);
+    		DefaultShellCallback callback = new DefaultShellCallback(overwrite);
+    		MyBatisGenerator myBatisGenerator = new MyBatisGenerator(config,
+    				callback, warnings);
+    		myBatisGenerator.generate(null);
+    
+    	}
+}
+```
+    - 从 java 代码中可知，xml 文件的文件名为 generatorConfig.xml
+
+  * 将生成的 **com.csy.mybatis.po** 包的代码和 **com.csy.mybatis.mapper** 包的代码拷贝到自己的工程中。 
