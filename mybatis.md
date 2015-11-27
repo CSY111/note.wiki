@@ -1,39 +1,55 @@
-# <span id="mybatis">Mybatis</span>
-* <a href="#whatismybatis">什么是 mybatis</a>
-* <a href="#importantOBJ">几个核心对象对象的作用域和生命周期</a>
-  * <a href="#SqlSessionFactoryBuilder">SqlSessionFactoryBuilder</a>
-  * <a href="#SqlSessionFactory">SqlSessionFactory</a>
-  * <a href="#SqlSession">SqlSession</a>
-  * <a href="#MapperIns">Mapper Instance</a>
-* <a href="#config">配置文件</a>
-  * <a href="#globalConfig">全局配置文件结构</a>
-  * <a href="#properties">properties</a>
-  * <a href="#settings">settings</a>
-  * <a href="#typeAlias">typeAlias</a>
-  * <a href="#typeHandler">typeHandler</a>
-  * <a href="#enum">处理 enum</a>
-  * <a href="#objectFactory">objectFactory</a>
-  * <a href="#plugins">plugins</a>
-  * <a href="#environments">environments</a>
-* <a href="#dynamicSql">Dynamic SQL</a>
-  * <a href="#if">if</a>
-  * <a href="#choose">choose (when, otherwise)</a>
-  * <a href="#trim">trim (where, set)</a>
-  * <a href="#foreach">foreach</a>
-  * <a href="#bind">bind</a>
-  * <a href="#multi-db">multi-db vendor support</a>
-  * <a href="#pluggable_script">pluggable scripting languages for dynamic SQL</a>
-  * <a href="#logging">logging</a>
-* <a href="#selectKey">获取主键</a>
-* <a href="#mybatis_spring">与 spring 整合</a>
-* <a href="#autoGenerator">mybatis 逆向工程</a>
-  * <a href="#useAutoGenerator">使用步骤</a>
- 
+<!-- MarkdownTOC -->
+
+- [什么是 mybatis ？](#什么是-mybatis-？)
+- [几个核心对象的作用域和生命周期](#几个核心对象的作用域和生命周期)
+  - [1. SqlSessionFactoryBuilder](#1-sqlsessionfactorybuilder)
+  - [2. SqlSessionFactory](#2-sqlsessionfactory)
+  - [3. SqlSession](#3-sqlsession)
+  - [4. Mapper Instances](#4-mapper-instances)
+- [配置文件](#配置文件)
+  - [1. properties](#1-properties)
+  - [2. settings](#2-settings)
+  - [3. typeAlias](#3-typealias)
+  - [4. typeHandler](#4-typehandler)
+- [~~待添加~~](#~~待添加~~)
+  - [5. 处理 enum](#5-处理-enum)
+- [~~待添加~~](#~~待添加~~-1)
+  - [6. objectFactory](#6-objectfactory)
+- [~~待添加~~](#~~待添加~~-2)
+  - [7. plugins](#7-plugins)
+- [~~待添加~~](#~~待添加~~-3)
+  - [8. environments](#8-environments)
+- [Dynamic SQL](#dynamic-sql)
+  - [1. if](#1-if)
+- [```](#)
+  - [2. choose (when, otherwise)](#2-choose-when-otherwise)
+  - [3. trim (where, set)](#3-trim-where-set)
+  - [4. foreach](#4-foreach)
+  - [5. bind](#5-bind)
+  - [6. mylti-db vendor support](#6-mylti-db-vendor-support)
+  - [7. pluggable scripting languages for dynamic SQL](#7-pluggable-scripting-languages-for-dynamic-sql)
+- [多对多映射](#多对多映射)
+- [延迟加载](#延迟加载)
+- [一级缓存和二级缓存](#一级缓存和二级缓存)
+  - [1. 一级缓存](#1-一级缓存)
+  - [2. 二级缓存](#2-二级缓存)
+- [logging](#logging)
+  - [1. mybatis 的日志工厂会按照以下顺序搜寻并使用该日志](#1-mybatis-的日志工厂会按照以下顺序搜寻并使用该日志)
+  - [2. 有些软件内嵌了日志。](#2-有些软件内嵌了日志。)
+- [获取主键](#获取主键)
+- [与 spring 整合](#与-spring-整合)
+  - [1. 整合后，由 spring 来管理 sqlSessionFactory ，applicationContext.xml ：](#1-整合后，由-spring-来管理-sqlsessionfactory-，applicationcontextxml-：)
+  - [2. 整合后，原始 dao 开发方法](#2-整合后，原始-dao-开发方法)
+  - [3. 整合后， mapper 代理类开发方式](#3-整合后，-mapper-代理类开发方式)
+- [mybatis 逆向工程](#mybatis-逆向工程)
+  - [使用步骤](#使用步骤)
+
+<!-- /MarkdownTOC -->
 
 ---
 ## <a name="whatismybatis">什么是 mybatis ？</a>
 - mybatis 是持久层框架，它支持定制 sql ， 存储过程和高级映射。它可以使用 **xml 文件**或者**注解**来配置和映射**基本数据类型**，**Map 接口**和 **POJO 对象**。
-  
+
 ---
 ## <a name="importantOBJ">几个核心对象的作用域和生命周期</a>
 ### <a name="SqlSessionFactoryBuilder">1. SqlSessionFactoryBuilder</a>
@@ -139,6 +155,7 @@ try {
 
 ### <a name="typeAlias">3. typeAlias</a>
 * 一条一条地配
+
 ```xml
 <typeAliases> 
     <typeAlias alias="Author" type="domain.blog.Author"/> 
@@ -146,6 +163,7 @@ try {
     <typeAlias alias="Comment" type="domain.blog.Comment"/> 
 </typeAliases> 
 ```
+
 * 批量配别名
 ```xml
 <typeAliases> 
@@ -554,6 +572,7 @@ SYBASE	: SELECT @@IDENTITY
 
 ### 2. 整合后，原始 dao 开发方法
 - 2.1 dao 接口：
+
 ```java
 public interface UserDao {
 	public User findUserById(int id);
@@ -561,6 +580,7 @@ public interface UserDao {
 ```
 
 - 2.2 dao 实现类：
+
 ```java
 public class UserDaoImpl extends SqlSessionDaoSupport implements UserDao {
 	@Override
@@ -577,6 +597,7 @@ public class UserDaoImpl extends SqlSessionDaoSupport implements UserDao {
   - SqlSession 对象不再需要手动关闭。
 
 - 2.3 Mapper.xml 文件：
+
 ```xml
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
@@ -590,6 +611,7 @@ public class UserDaoImpl extends SqlSessionDaoSupport implements UserDao {
 ```
 
 - 2.4 测试类 UserDaoTest.java:
+
 ```java
 public class UserDaoTest {
 	private ApplicationContext ac;
@@ -613,12 +635,14 @@ public class UserDaoTest {
 - 3.1 规范：在同一个包下放置 mapper 接口和 mapper 配置文件
 ![mapper 文件的规范](https://raw.githubusercontent.com/CSY111/note/master/images/mybatis/mapper_position.PNG)
 - 3.2 mapper 接口：
+
 ```java
 public interface UserMapper {
 	public User findUserById(int id);
 }
 ```
 - 3.3 mapper.xml :
+
 ```xml
 <mapper namespace="com.csy.ssm.mapper.UserMapper">
 	<select id="findUserById" parameterType="int" resultType="user">
@@ -628,6 +652,7 @@ public interface UserMapper {
 ```
 - 3.4 applicationContext.xml ：
   - 3.4.1 一个一个地创建 mapper 代理对象 bean
+
 ```xml
 <bean id="userMapper" class="org.mybatis.spring.mapper.MapperFactoryBean">
 	<property name="mapperInterface" value="com.csy.ssm.mapper.UserMapper"/>
@@ -656,6 +681,7 @@ public interface UserMapper {
   - 创建一个新 java 工程
   - 加入 jar 包：mybatis 包，数据库驱动包，mybatis-generator-core-*version*.jar
   - 从文档拷贝 xml 文件，并做相应修改：
+
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE generatorConfiguration
@@ -713,10 +739,10 @@ public interface UserMapper {
 			sqlStatement="DB2" identity="true" /> <columnOverride column="DATE_FIELD" 
 			property="startDate" /> <ignoreColumn column="FRED" /> <columnOverride column="LONG_VARCHAR_FIELD" 
 			jdbcType="VARCHAR" /> </table> -->
-
 	</context>
 </generatorConfiguration>
 ```
+
 注意：
     *  **enableSubPackages** 默认 true ，指是否添加 schema 作为后缀名。
 比如，你的方案名为 mysqladmin ，那么默认情况下包名就是 com.csy.ssm.mapper.mysqladmin 。当设为 false 时，就是 com.csy.ssm.mapper
@@ -724,6 +750,7 @@ public interface UserMapper {
     * **identity** 为 true ，先执行 DML ，用在 mysql 等中。
     * **identity** 为 false ，先要生成主键，用在 oracle 等中。
   - 创建一个 java 类，复制文档中的 java 代码：
+
 ```java
 public class Main {
     	public static void main(String[] args) throws IOException,
@@ -745,3 +772,4 @@ public class Main {
     - 从 java 代码中可知，xml 文件的文件名为 generatorConfig.xml
 
   * 将生成的 **com.csy.mybatis.po** 包的代码和 **com.csy.mybatis.mapper** 包的代码拷贝到自己的工程中。 
+
