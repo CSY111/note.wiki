@@ -46,6 +46,7 @@
 
 <!-- /MarkdownTOC -->
 
+
 ---
 ## <a name="whatismybatis">什么是 mybatis ？</a>
 - mybatis 是持久层框架，它支持定制 sql ， 存储过程和高级映射。它可以使用 **xml 文件**或者**注解**来配置和映射**基本数据类型**，**Map 接口**和 **POJO 对象**。
@@ -61,6 +62,7 @@
 - 所以，它的作用域最好是 **Application Scope**。  
 - 比如，可以通过**单实例模式**来实现。 
 - Mubatis 有一个工具类 **Resource** ，它用来加载资源，创建 SqlSessionFactory 的示例如下：
+
 ```java
 String resource = "yourpath/mybatis-config.xml";
 InputStream inputStream = Resource.getResourceAsStream(resource);
@@ -73,6 +75,7 @@ SqlSessionFactory session = new         SqlSessionFactoryBuilder().build(inputSt
 - 永远不要把 SqlSession 的实例作为静态字段或者类的实例变量。
 - 一定记得关闭 session 。
 - 下面是它的示意用法：
+
 ```java
 SqlSession session = sqlSessionFactory.openSession(); 
 try { 
@@ -89,6 +92,7 @@ try {
 * 因此， Mapper 的作用域最好是 **Method Scope** 。  
 * 另外，跟 SqlSession 不同，Mapper 不需要显式关闭。  
 * 下面是它的示意用法：
+
 ```java
 SqlSession session = sqlSessionFactory.openSession(); 
 try { 
@@ -199,6 +203,7 @@ public class User {
 ### <a name="environments">8. environments</a>
 * 可以配置多个 environments ，但是一个 enviromnents 只能同时给一个 SqlSessionFactory 实例。
 * 一个数据库一个 SqlSessionFactory 实例。
+
 ```xml
 <environments default="development"> 
     <environment id="development"> 
@@ -257,6 +262,7 @@ public class User {
 
 ### <a name="trim">3. trim (where, set)</a>
 - set
+
 ```xml
 <update id="updateAuthorIfNecessary"> 
   update Author 
@@ -270,6 +276,7 @@ public class User {
 </update> 
 ```
 - trim 最灵活，where 和 set 也可以用 trim 来实现
+
 ```xml
 <insert id="insertSelective" parameterType="com.csy.ssm.po.Order">
 	<selectKey resultType="java.lang.Integer" keyProperty="orderId"
@@ -341,12 +348,14 @@ public class User {
 
 ### <a name="pluggable_script">7. pluggable scripting languages for dynamic SQL</a>
 - 7.1 可以通过实现下面的接口来插入一个脚本语言
+
 ```java
 public interface LanguageDriver {
     // ...
 }
 ```
 - 7.2 当定制好了一个 **language driver** 后，可以把它设为默认值：在  **mybatis-config.xml** 中，
+
 ```xml
   <typeAliases> 
      <typeAlias type="org.sample.MyLanguageDriver" alias="myLanguage"/> 
@@ -356,12 +365,14 @@ public interface LanguageDriver {
   </settings>
 ```
 - 7.3 也可以不设为默认值，而在特定的 statement 中使用：
+
 ```xml
   <select id="selectBlog" lang="myLanguage"> 
      SELECT * FROM BLOG 
   </select> 
 ```
 - 7.4 如果使用注解的话，这样设置：
+
 ```java
   public interface Mapper { 
      @Lang(MyLanguageDriver.class) 
@@ -389,6 +400,7 @@ public interface LanguageDriver {
 ```
 
 * OrderMapper.xml:
+
 ```xml
 <mapper namespace="com.csy.mybatis.mapper.OrderMapper">
     <resultMap type="com.csy.mybatis.po.Order" id="findOrderUserLazyLoadResultMap">
@@ -431,6 +443,7 @@ public interface LanguageDriver {
 ![二级缓存](https://raw.githubusercontent.com/CSY111/note/master/images/mybatis/second_level_cache.PNG)
 
 - 2.1 二级缓存总开关：在 mybatis-config.xml 中
+
 ```xml
 <settings>
 	<setting name="cacheEnabled" value="true"/>
@@ -438,6 +451,7 @@ public interface LanguageDriver {
 ```
 
 - 2.2 开启 **mabaits自带的** 二级缓存：在要使用二级缓存的相应的 mapper.xml 中
+
 ```xml
 <mapper namespace="com.csy.mybatis.mapper.UserMapper">
 	<cache />
@@ -453,6 +467,7 @@ public interface LanguageDriver {
 - 2.3 开启 **ehcache** 二级缓存：
   - 加入 jar 包
   - 在 mapper.xml 中
+
 ```xml
 <mapper namespace="com.csy.mybatis.mapper.UserMapper">
 	<cache type="org.mybatis.caches.ehcache.EhcacheCache"/>
@@ -479,6 +494,7 @@ public interface LanguageDriver {
 ### 2. 有些软件内嵌了日志。
 比如 Tomcat, WebSphere 自带 Commons Logging ， 这样你配置的 Log4j 就会默认被 mybatis 忽略。要想使用 Log4j ，需要做额外的工作：
 - 在 mybatis-config.xml 中，
+
 ```xml
   <configuration> 
      <settings> 
@@ -489,12 +505,14 @@ public interface LanguageDriver {
   </configuration> 
 ```
 其他可用的值为： 
+
 ```
 SLF4J, LOG4J, LOG4J2, JDK_LOGGING, COMMONS_LOGGING, 
     STDOUT_LOGGING, NO_LOGGING
 ```
 * 2.1 加相应的 jar 包
 * 2.2 创建 log4j.properties 文件，放到 **类路径** 或 **WEB-INF/lib** 下：
+
 ```properties
   # Global logging configuration 
   log4j.rootLogger=DEBUG, stdout 
@@ -508,6 +526,7 @@ SLF4J, LOG4J, LOG4J2, JDK_LOGGING, COMMONS_LOGGING,
 
 ---
 ## <a name="selectKey">获取主键</a>
+
 ```xml
 <insert id="insertUser" parameterType="user">
 	insert into users(name, address, phone) values(#{name}, #{address},
@@ -661,6 +680,7 @@ public interface UserMapper {
 ```
 实际开发中，这样手工创建大量 mapper 代理是行不通的。
   - 3.4.2 通过扫描器 MapperScannerConfigurer 批量扫描，在 applicationContext.xml 中 ：
+
 ```xml
 	<!-- mapper 批量扫描。从 mapper 包中扫描出 mapper 接口，自动创建 mapper 代理对象并在 spring 容器中注册 -->
 	<bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
@@ -765,7 +785,7 @@ public class Main {
     		MyBatisGenerator myBatisGenerator = new MyBatisGenerator(config,
     				callback, warnings);
     		myBatisGenerator.generate(null);
-    
+        
     	}
 }
 ```
