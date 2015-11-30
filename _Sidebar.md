@@ -8,6 +8,7 @@
 ### [在 vmware 中安装 linux 版 oracle11g2][oracle_install]
 ### [javascript][javascript]
 ### [maven][maven]
+### [sublimetext3][sublimetext3]
 
 
 [home]:https://github.com/CSY111/note/wiki
@@ -17,3 +18,4 @@
 [oracle_install]:https://github.com/CSY111/note/wiki/oracle_install
 [javascript]:https://github.com/CSY111/note/wiki/javascript
 [maven]:https://github.com/CSY111/note/wiki/maven
+[sublimetext3]:https://github.com/CSY111/note/wiki/sublimetext3
