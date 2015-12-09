@@ -233,6 +233,8 @@ function addstock(portfolio, stockname, shares) {
 }
 ```
 
+---
+
 #### 属性赋值 (权威指南6.2节)
 
 ---
@@ -386,3 +388,8 @@ var o = {
 };
 ```
 
+---
+
+#### 属性的特性
+
+- 可以认为，一个属性包含一个名字和4个特性。数据属性的4个特性分别是 **value**, **writable**, **enumerable** 和 **configurable**; 存取器属性的4个特性分别是 **get**, **set**, **enumerable**, **configurable**.
