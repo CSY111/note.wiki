@@ -65,7 +65,7 @@ null
 NaN
 ""
 ```
-
+G
 ---
 
 #### + 操作符
@@ -219,7 +219,7 @@ for (i in arr) {
 ```javascript
 var o1 = Object.create({x:1, y:1});			// o1 继承了属性 x 和 y
 var o2 = Object.create(null);				// o2 不继承任何属性和方法
-var o3 = Object.create(Object.prototype);	// o3 和 {} 和  new Obejct() 一样
+var o3 = Object.create(Object.prototype);	// o3 和 {} 和  new Object() 一样
 ```
 
 ---
@@ -392,4 +392,477 @@ var o = {
 
 #### 属性的特性
 
-- 可以认为，一个属性包含一个名字和4个特性。数据属性的4个特性分别是 **value**, **writable**, **enumerable** 和 **configurable**; 存取器属性的4个特性分别是 **get**, **set**, **enumerable**, **configurable**.
+- 可以认为，一个属性包含一个名字和4个特性。
+- 数据属性的4个特性分别是 **value**, **writable**, **enumerable**, **configurable**.
+- 存取器属性的4个特性分别是 **get**, **set**, **enumerable**, **configurable**.
+- ECMAScript5 定义了一个名为“属性描述符”(property descriptor)的对象，这个对象代表那4个特性。描述符对象的属性和他们所描述的属性特性是相同的。
+- 通过调用 **Object.getOwnPropertyDescriptor()** 得到某个对象指定属性的属性描述符。
+- 顾名思义，Object.getOwnPropertyDescriptor 只能得到自有属性的描述符。要想获得继承属性的特性，需要遍历原型链(Object.getPrototypeOf())
+
+```javascript
+// 1. 获取数值属性的属性描述符对象
+var o = {
+	x: 1
+};
+var p = Object.getOwnPropertyDescriptor(o, "x");
+// 返回{ value: 1, writable: true, enumerable: true, configurable: true }
+
+// 2. 获取存取器属性的属性描述符对象
+var random = {
+	get octet() {
+		return Math.floor(Math.random() * 256);
+	},
+	get uint16() {
+		return Math.floor(Math.random() * 65536);
+	},
+	get int16() {
+		return Math.floor(Math.random() * 65536 - 32768);
+	}
+};
+
+/*
+返回
+{ get: [Function: octet],
+  set: undefined,
+  enumerable: true,
+  configurable: true }
+*/
+
+// 3. 对于**继承属性和不存在的属性**返回 undefined
+Object.getOwnPropertyDescriptor({}, "x");			// undefined
+Object.getOwnPropertyDescriptor({}, "toString");	// undefined
+```
+
+- 要想设置属性的特性，需要调用 Object.defineProperty() ， 传入要设置的对象，要设置的属性的名称，属性描述符对象
+
+```javascript
+var o = {};
+Object.defineProperty(o, "x", {
+	value: 1,
+	writable: true,
+	enumerable: false,
+	configurable: true
+});
+
+// 属性是存在的，但不可枚举
+o.x;					// 1
+Object.keys(o);			// []
+
+// 现在对属性 x 做修改，让它变为只读
+Object.defineProperty(o, "x", {
+	writable: false
+});
+
+// 试图更改这个属性的值
+o.x = 2;				// 操作失败但不报错，但在严格模式下抛出类型错误异常
+o.x;					// 1
+
+// 属性依然是可配置的，所以可以这样来修改
+Object.defineProperty(o, "x", {
+	value: 2
+})
+o.x;					// 2
+
+// 现在将 x 从数据属性修改为存取器属性
+Object.defineProperty(o, "x", {
+	get: function() {
+		return 0;
+	}
+});
+o.x;					// 0
+```
+
+- 如果要同时修改或创建多个属性，则使用 Object.defineProperties() 。第一个参数是要修改的对象，第二个参数是一个映射表，它包含要新建或修改的属性的名称，以及它们的属性描述符
+
+```javascript
+var p = Object.defineProperties({}, {
+	x: {
+		value: 1,
+		writable: true,
+		enumerable: true,
+		configurable: true
+	},
+	y: {
+		value: 1,
+		writable: true,
+		enumerable: true,
+		configurable: true
+	},
+	r: {
+		get: function () {
+			return Math.sqrt(this.x * this.x + this.y * this.y);
+		},
+		enumerable: true,
+		configurable: true
+	}
+});
+```
+
+- 如果属性是不可配置的，则不能修改它的可配置性和可枚举性
+
+```javascript
+var g = {};
+Object.defineProperty(g, "x", {configurable:false});
+Object.defineProperty(g, "x", {configurable:true});		// 报错
+```
+---
+
+#### 给 Object.prototype 添加一个不可枚举的 extend(o) 方法，该方法复制传入的对象的属性
+
+```javascript
+Object.defineProperty(Object.prototype, "extend", {
+	writable: true,
+	enumerable: false,
+	configurable: true,
+	value: function(o) {
+		var names = Object.getOwnPropertyNames(o);
+		for (var i = 0; i < names.length; i++) {
+			if (names[i] in this)
+				continue;
+			var desc = Object.getOwnPropertyDescriptor(o, names[i]);
+			Object.defineProperty(this, names[i], desc);
+		}
+	}
+});
+```
+
+---
+
+#### getter 和 setter 的老式 API
+- 在 ECMAScript5 被采纳之前，所有对象都拥有这4个方法
+  - __lookupGetter__()
+  - __lookupSetter__()
+  - __defineGetter__()
+  - __defineSetter__()
+- 这4个方法都以两条下划线做前缀，两条下划线做后缀以表明是非标准的方法
+
+---
+
+#### 对象的3个属性
+- 每一个对象都有与之相关的原型 (prototype) 、类 (class) 、可扩展性 (extensible attribute)
+
+##### 原型属性
+- 通过对象直接量创建的对象使用 Object.prototype 作为它们的原型
+- 通过 new 创建的对象使用构造函数的 prototype 属性作为它们的原型
+- 通过 Object.create() 创建的对象使用第一个参数(可以是 null)作为它们的原型
+- 查询原型 Object.getPrototypeOf(o) , 在 ECMAScript3 中使用 o.constructor.prototype 检测
+- 检测一个对象是否是另一个对象的原型 isPrototypeOf()
+
+##### 类属性
+- 对象的类属性是一个字符串。ECMAScript3 和 ECMAScript5 都没有提供设置这个属性的方法。
+- 查询类属性只有一种间接的方法：默认的 toString() 方法返回 [object class]，提取此字符串第8个到倒数第二个位置之间的字符。
+- 很多对象重写了 toString() 方法，于是需要间接的调用 Function.call() 方法。
+
+```javascript
+function classOf(o) {
+	if (o === null) return "NULL";
+	if (o === undefined) return "UNDEFINED";
+	return Object.prototype.toString.call(o).slice(8, -1);
+}
+
+classOf(null);					// "NULL"
+classOf(1);						// "Number"
+classOf("");					// "String"
+classOf(false);					// "Boolean"
+classOf({});					// "Object"
+classOf([]);					// "Array"
+classOf(/./);					// "RegExp"
+classOf(new Date());			// "Date"
+classOf(window);				// "Window"
+function f() {}
+classOf(new f());				// "Object"
+```
+
+---
+
+##### 可扩展性
+- 对象的可扩展性用来表示是否可以给对象添加新属性。
+- 所有内置对象和自定义对象默认都是可扩展的，宿主对象的可扩展性由 js 引擎定义。
+- 判断对象是否是可扩展的 Object.isExtensible()
+- 将对象转换为不可扩展的 Object.preventExtensions()
+  1. 一旦转换为不可扩展的，就不能再转回可扩展的
+  2. preventExtensions() 只影响对象本身的可扩展性：如果给一个不可扩展的对象的原型添加属性，这个不可扩展的对象同样会继承这些属性
+- Object.seal() 除了将对象设置为不可扩展的，还将对象的所有自有属性设置为不可配置的，但可写属性依然可修改
+- Object.isSealed() 用来检测对象是否封闭
+- Object.freeze() 将对象更严格地“锁定”对象——“冻结” (frozen)，将对象设置为不可扩展，所有的自有属性不可配置，还将所有的自由数据属性设为只读(若存取器属性具有 setter 方法，存取器属性不受影响)
+- Object.isFrozen() 用来检测对象是否冻结
+- Object.preventExtensions(), Object.seal(), Object.freeze() 都返回传入的对象
+
+```javascript
+// 创建一个封闭的对象，包括一个冻结的原型和一个不可枚举的属性
+var o = Object.seal(Object.create(Object.freeze({
+	x: 1
+}), {
+	y: {
+		value: 2,
+		writable: true
+	}
+}));
+```
+
+---
+
+#### 序列化对象
+- 对象序列化指将对象的状态转换为字符串，或将字符串还原为对象
+- ECMAScript5 内置函数 JSON.stringify() 和 JSON.parse()
+- 对于 ECMAScript3 ，可以通过引入 json2.js 模块来使用这些函数，http://json.org/
+- JSON 语法是 javascript 语法的子集，不能表示所有的值
+  - 支持序列化和反序列化的有：对象、数组、字符串、无穷大、true、false、null
+  - 不支持序列化和还原的有：函数、RegExp、Error对象、undefined
+  - NaN、Infinity、-Infinity 序列化的结果是 null
+  - 日期对象序列化的结果是 ISO 格式的字符串，但 JSON.parse() 依然是字符串形态，而不是日期对象
+- JSON.stringify() 只能序列化可枚举的自有属性。
+
+---
+
+#### 数组
+
+##### 数组长度
+- 每个数组有一个 length 属性，就是这个属性使其却别于常规的 javascript 对象。
+- length 维护的范围是 0 到 (2^32 - 2)
+
+```javascript
+var arr = [1, 2, 3, 4, 5, 6, 7, 8];
+arr[-1] = -1;
+console.log(typeof arr);		// object
+console.log(classOf(arr));		// Array
+console.log(arr);				// [1, 2, 3, 4, 5, 6, 7, 8, '-1': -1]
+console.log(arr.length);		// 8
+```
+
+- 在数组中肯定找不到一个元素的索引值大于或等于它的长度。为了维持此规则，数组有两个特殊的行为：
+  - 如果为一个数组元素赋值，它的索引 i 大于或等于现有数组的长度时，length 属性的值将设为 i+1
+  - 设置 length 属性为一个小于当前长度的非负整数 n 时，当前数组中那些索引值大于或等于 n 的元素将被删除
+
+
+- 如果一个数组元素不能配置，就不能删除它，那么它的 length 属性就不能小于或等于该元素的索引值 
+
+```javascript
+var arr = [1, 2, 3, 4, 5, 6, 7, 8];
+Object.defineProperty(arr, 2, {
+	configurable: false
+});
+arr.length = 1;
+
+console.log(arr);				// [1, 2, 3]
+console.log(arr.length);		// 3
+```
+
+##### 数组方法
+###### 数组元素的添加和删除
+- push() 尾部增加一个或多个元素，length 属性随之变化，返回数组的长度
+- pop() 尾部删除一个元素，length 属性减少1，返回被删除的元素
+- shift() 首部**删除一个**元素，length 属性减少1，返回被删除的元素
+- unshift() 首部**增加一个或多个**元素，length 属性随之变化，并将其它元素依次移到更高索引处，返回数组的长度。且是**一次性插入**
+- delete 运算符，删除指定元素，留下一个“空白”，length 属性不改变
+- splice() 插入、删除、替换数组元素的通用方法
+
+###### 其他一些数组方法
+- join() 
+  - 将数组中的元素转化为字符串并连接在一起，返回该字符串，**不改变原数组**。
+  - 可以指定一个字符串来分隔各个元素，默认逗号。
+  - String.split() 的逆向操作
+- reverse() 将数组中的元素颠倒顺序，它**不创建新的数组**，而是将原来的数组逆序，返回逆序的数组。
+- sort() 默认使用字母排序。为了按照其他方式给元素排序，可以传递一个比较函数。
+
+```javascript
+// 实现不需要区分大小写的字母排序
+var arr = ['ant', 'Bug', 'cat', 'Dog'];
+Array.sort(function(s, t) {
+	var a = s.toLowerCase();
+	var b = s.toLowerCase();
+	if (a < b) return -1;
+	if (a > b) return 1;
+	return 0;
+});
+```
+
+- concat() 
+  - 创建并**返回新数组**，它的元素包括调用者数组的元素和每个参数。
+  - 如果参数是数组，则连接的是**数组的元素**，而非数组本身。
+  - 此方法不会递归扁平化组数的组数。
+- slice() 返回指定数组的一个片段或子数组，不会修改原数组
+- splice() 
+  - 从数组中删除元素或插入元素到数组中或同时完成这两种操作
+  - 第一个参数指定删除或插入的起始位置，第二个参数指定了应该从数组中删除的元素的个数，
+  - **返回由删除的元素组成的数组**
+  - 前两个参数指定了需要删除的数组元素，紧随其后任意个数的参数指定需要插入到数组中的元素，从**第一个**参数指定的位置开始插入
+  - 区别于 concat() ，splice()会插入数组本身而非数组的元素
+
+```javascript
+var a = [1, 2, 3, 4, 5];
+console.log(a.splice(2, 2, 0, 3));		// [3, 4]
+console.log(a);							// [1, 2, 0, 3, 5]
+```
+
+---
+
+#### ECMAScript5 中的数组方法
+- ECMAScript5 定义了9个新的数组方法来**遍历、映射、过滤、检测、简化、搜索**数组。
+- 大多数方法的第一个参数接收一个函数，并且对数组的每个元素(或一些元素)调用一次该函数
+- 调用提供的函数使用三个参数：数组元素、元素的索引、数组本身。通常只需要第一个参数
+- 数组方法的第二个参数可选。如果有，则调用的函数被看做是第二个参数的方法
+
+##### forEach()
+
+```javascript
+var arr = [1, 2, 3, 4, 5];
+var sum = 0;
+arr.forEach(function(value) {
+	sum += value;
+});
+console.log(sum);				// 15
+
+arr.forEach(function(value, idx, o) {
+	o[idx] = value + 1;
+});
+console.log(arr);				// [ 2, 3, 4, 5, 6]
+```
+
+- forEach() 无法在所有元素都传递个调用函数之前终止遍历。
+- 如要提前终止，必须把 forEach() 放在一个 try 语句中，并能抛出一个异常。
+
+##### map()
+- 返回一个新的数组，其元素为调用函数的返回值
+
+```javascript
+var arr = [1, 2, 3, 4, 5];
+var result = arr.map(function(value) {
+	return value + 1;
+});
+console.log(result);
+```
+
+##### filter()
+- 返回一个新数组，该数组是调用的数组的一个子集
+- 传递的函数是用来逻辑判断的，返回 true 或 false
+- 如果返回 true 或能转化为 true ，则该元素就是子集的成员
+
+```javascript
+var arr = [1, 2, 3, 4, 5];
+var result = arr.filter(function(value, idx) {
+	return idx % 2 == 0;
+});
+console.log(result);			// [ 1, 3, 5]
+```
+
+- filter() 会跳过稀疏数组中缺失的元素，它的返回数组总是稠密的
+
+```javascript
+// 通过这种方法可以压缩稀疏数组的空缺
+var dense = sparse.filter(function() {return true;});
+
+// 甚至压缩空缺并删除 undefined 和 null 元素
+a = a.filter(function() {
+	return x !== undefined && x !== null;
+});
+```
+
+###### every() 和 some()
+- 他们对数组元素应用指定的函数进行判定，返回 true 或 false
+- every() 当且仅当所有元素调用判定函数都返回 true ，它才返回 true
+- some() 有一个为 true ，就返回true
+
+```javascript
+var arr = [1, 2, 3, 4, 5];
+console.log(arr.every(function(value) {
+	return value < 4;
+}));								// false
+
+console.log(arr.some(function(value) {
+	return value < 4;
+}));								// true
+console.log(arr.some(isNaN));		// false
+```
+
+##### reduce() 和 reduceRight()
+- 使用指定的函数将数组元素进行组合，生成单个值
+- 第一次调用函数时，第一个参数是一个初始值，它就是传递给 reduce() 方法的第二个参数。在接下来的调用中，第一个参数就是上一次化简函数的返回值。
+- 当 reduce() 没有第二个参数时，它将使用数组的第一个元素作为初始值
+- 在空数组上，不带初始值参数调用 reduce() 将导致类型错误异常。也就是说，当没有实参传递给化简函数时会抛出异常。当**传递一个实参**时————数组只有一个元素且没有传递初始值，或者有一个空数组并且指定一个初始值————reduce() 只是简单的返回那个值，而**不会调用化简函数**。
+
+```javascript
+var a = [1, 2, 3, 4, 5];
+var sum = a.reduce(function(x, y) {
+	return x + y;
+}, 0);
+var product = a.reduce(function(x, y) {
+	return x * y;
+}, 1);
+var max = a.reduce(function(x, y) {
+	return x > y ? x : y;
+});
+``` 
+
+- reduceRight() 按照数组索引从高到低处理数组
+
+```javascript
+// 计算 2^(3^4)
+var arr = [2, 3, 4]
+var result = arr.reduceRight(function(x, y) {
+	return Math.pow(y, x);
+});
+```
+
+##### indexOf() 和 lastIndexOf()
+
+```javascript
+// 在数组中查找所有出现的 x ，并返回一个包含匹配索引的数组
+function findAll(a, x) {
+	var result = [];
+	var pos = 0;
+	var len = a.length;
+	while(pos < len) {
+		pos = a.indexOf(x, pos);
+		if(pos === -1) {
+			break;
+		}
+		result.push(pos);
+		pos++;
+	}
+	return result;
+}
+```
+
+##### 组数类型
+- 在 ECMAScript5 中使用 Array.isArray() 来判定
+- 在 ECMAScript3 中需要这样来判定
+
+```javascript
+var isArray = Function.isArray || function(o) {
+	return typeof o === "object" &&
+	Object.prototype.toString.call(o) === "[object Array]";
+};
+```
+
+---
+
+#### 类数组对象
+
+```javascript
+var m = {};					// 从一个常规空对象开始
+// 添加一些属性，称为"类数组"
+var i = 0;
+while (i < 10) {
+	m[i] = i * i;
+	i++;
+}
+m.length = i;
+```
+
+```javascript
+// 判定 o 是否是一个数组对象
+// 在客户端 Javascript 中，DOM 文本节点也有 length 属性，需要用额外判断 o.nodeType != 3 将其排除
+function isArrayLike(o) {
+	if (o &&									// o 非 null，undefined 等
+		typeof o === "object" &&				// o 是对象，排除字符串、函数
+		isFinite(o.length) &&					// o.length 是有限数
+		o.length >= 0 &&						// o.length 是非负数
+		o.length === Math.floor(o.length) &&	// o.length 是整数
+		o.length < 4294967296)					// o.length < 2^32
+		return true;
+	else
+		return false;
+}
+```
+
