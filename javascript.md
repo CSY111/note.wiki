@@ -29,18 +29,33 @@
 			- [原型属性](#原型属性)
 			- [类属性](#类属性)
 			- [可扩展性](#可扩展性)
-			- [序列化对象](#序列化对象)
-			- [数组](#数组)
-				- [数组长度](#数组长度)
-				- [数组方法](#数组方法)
-			- [ECMAScript5 中的数组方法](#ecmascript5-中的数组方法)
-				- [forEach()](#foreach)
-				- [map()](#map)
-				- [filter()](#filter)
-				- [reduce() 和 reduceRight()](#reduce-和-reduceright)
-				- [indexOf() 和 lastIndexOf()](#indexof-和-lastindexof)
-				- [组数类型](#组数类型)
-			- [类数组对象](#类数组对象)
+		- [序列化对象](#序列化对象)
+		- [数组](#数组)
+			- [数组长度](#数组长度)
+			- [数组方法](#数组方法)
+				- [数组元素的添加和删除](#数组元素的添加和删除)
+				- [其他一些数组方法](#其他一些数组方法)
+		- [ECMAScript5 中的数组方法](#ecmascript5-中的数组方法)
+			- [forEach()](#foreach)
+			- [map()](#map)
+			- [filter()](#filter)
+			- [every() 和 some()](#every-和-some)
+			- [reduce() 和 reduceRight()](#reduce-和-reduceright)
+			- [indexOf() 和 lastIndexOf()](#indexof-和-lastindexof)
+			- [组数类型](#组数类型)
+		- [类数组对象](#类数组对象)
+		- [函数](#函数)
+			- [函数调用](#函数调用)
+			- [方法调用](#方法调用)
+			- [构造函数调用](#构造函数调用)
+			- [间接调用](#间接调用)
+		- [函数的实参和形参](#函数的实参和形参)
+			- [可变的实参列表：实参对象](#可变的实参列表：实参对象)
+			- [callee 和 caller 属性](#callee-和-caller-属性)
+		- [call() 方法和 apply() 方法](#call-方法和-apply-方法)
+		- [bind() 以及 currying (科里化)](#bind-以及-currying-科里化)
+		- [Function() 构造函数](#function-构造函数)
+		- [函数式编程](#函数式编程)
 
 <!-- /MarkdownTOC -->
 
@@ -52,7 +67,7 @@
 
 ---
 
-#### 类型，值，变量
+### 类型，值，变量
 
 - 判断一个值 x **是否是 NaN** ，没办法用 `x == NaN` , 应该用 `x != x` 来判断，因为当且仅当 x 为 NaN 时表达式结构才为 true 。
 也就是 Number.isNaN(x)
@@ -79,7 +94,7 @@ zero === negz;			// true
 
 ---
 
-#### javascript 转义字符
+### javascript 转义字符
 
 转义字符 | 含义
 :--- | :---
@@ -98,7 +113,7 @@ zero === negz;			// true
 
 ---
 
-#### **假值** 与 **真值**
+### **假值** 与 **真值**
   1. 任意 javascript 的值都可以转换为布尔值。
   2. 下面这些值会被转换为 false
   3. false 和这6个可以转换为 false 的值称为 “假值”，其他值称为“真值”。
@@ -114,7 +129,7 @@ NaN
 
 ---
 
-#### + 操作符
+### + 操作符
 
 ```
 1 + 2			// => 3
@@ -128,13 +143,13 @@ true + true		// => 2
 
 ---
 
-#### ++ 操作符
+### ++ 操作符
 ++x 与 x = x + 1 并不总是相同。++ 运算符从不进行字符串连接操作。
 例如，如果 x 是字符串 "1"， ++x 的结果是数字2，而 x + 1是字符串"11"
 
 ---
 
-#### 比较运算符和 "+" 运算符
+### 比较运算符和 "+" 运算符
 比较运算符更偏向于数字，"+"运算符更偏向于字符串 
 
 ```
@@ -149,7 +164,7 @@ true + true		// => 2
 
 ---
 
-#### in 运算符
+### in 运算符
 in 运算符希望它的左操作数是一个字符串，希望它的右侧是一个对象。如果右侧的对象拥有一个名为左做操作数值的属性名，那么表达式返回 true, 例如：
 
 ```
@@ -167,7 +182,7 @@ var data = [ 7, 8, 9];
 
 ---
 
-#### eval()
+### eval()
 - eval() 只有一个参数。如果传入的参数不是字符串，它会直接返回这个参数。如果参数是字符串，它会把参数当作 javascript 代码进行编译。如果编译失败则抛出一个语法错误异常，如果编译成功，则执行这段代码，并返回字符串的最后一个表达式或语句的值。如果最后一个表达式或语句没有值，则返回 undefined 。
 
 ```javascript
@@ -203,14 +218,14 @@ console.log(g(), y);			// local global changed 但我在测试时总是抛出异
 
 ---
 
-#### 左值(没理解)
+### 左值(没理解)
 - 左值指：“表达式只能出现在赋值运算符的左侧”
 - javascript 中，变量、对象属性和数组元素均是左值
 - ECMAScript 规范允许内置函数返回一个左值，但不允许自定义函数返回左值。
 
 ---
 
-#### &&
+### &&
 - 当左操作数是真值时，&& 将计算右操作数的值并将其返回作为这个表达式的计算结果。
 
 ```javascript
@@ -222,7 +237,7 @@ p && p.x 				// null ，不会去计算 p.x
 
 ---
 
-#### delete
+### delete
 - 删除一个属性
 - 删除数组元素时，会留下一个"黑洞"，所以数组长度不变 (见示例1)
 - var 声明的变量无法用 delete 删除
@@ -237,7 +252,7 @@ console.log(arr.length);		// 2
 
 ---
 
-#### for/in
+### for/in
 - javascript 的 for/in 与 java 不同(见示例1)
 
 ```java
@@ -258,7 +273,7 @@ for (i in arr) {
 
 ---
 
-#### Object.create()
+### Object.create()
 - 静态函数，创建一个新对象，第一个参数是这个对象的原型，第二个是可选参数，用以对对象的属性进一步描述
 - 传入 null 可以创建一个没有原型的新对象，但该对象不会继承任何东西，甚至不包括基础方法，比如 toString() ，也就是说它将不能和 "+" 运算符一起工作。
 
@@ -270,7 +285,7 @@ var o3 = Object.create(Object.prototype);	// o3 和 {} 和  new Object() 一样
 
 ---
 
-#### . 和 []
+### . 和 []
 - 很多场景只能用 [] 写法来完成。假设正在写一个程序，这个程序利用网络资源计算当前用户股票市场投资的金额。程序要求用户输入每只股票的名称和购股份额。使用名为 portfolio 的对象来存储这些信息。例如用户持有 ibm 的股票 50 股，那么 portfolio.ibm 属性的值就为 50. 下面的函数给 portfolio 添加新的股票：
 
 ```javascript
@@ -281,11 +296,11 @@ function addstock(portfolio, stockname, shares) {
 
 ---
 
-#### 属性赋值 (权威指南6.2节)
+### 属性赋值 (权威指南6.2节)
 
 ---
 
-#### 属性访问错误
+### 属性访问错误
 - 以获取书的子目录的 length 属性为例，下面两种方法避免出错
 
 ```javascript
@@ -305,7 +320,7 @@ var len = book && book.subtile && book.subtile.length;
 
 ---
 
-#### 检测属性
+### 检测属性
 1. in 运算符左侧是属性，右侧是对象。如果对象的**自有属性或继承属性**包含这个属性则返回 true
 
 ```javascript
@@ -335,7 +350,7 @@ Object.prototype.propertyIsEnumerable("toString");	// false: toString 属性不�
 ```
 
 ---
-#### 属性枚举
+### 属性枚举
 - for/in 循环可以遍历对象的所有可枚举属性(包括自有的和继承的)
 
 - 许多实用工具库给 Object.prototype 添加了新的方法或属性，这些方法或属性可以被所有对象继承并使用。然而在 ECMAScript5 之前，这些新添加的方法是不能定义为不可枚举的，因此它们都在 for/in 循环中被枚举出来。为了避免这种情况，需要过滤 for/in 循环返回的属性。比如下面两种常见的方式：
@@ -422,7 +437,7 @@ function keys(o) {
 
 ---
 
-#### 属性 getter 和 setter
+### 属性 getter 和 setter
 - 使用对象直接量定义存取器属性：
 
 ```javascript
@@ -436,7 +451,7 @@ var o = {
 
 ---
 
-#### 属性的特性
+### 属性的特性
 
 - 可以认为，一个属性包含一个名字和4个特性。
 - 数据属性的4个特性分别是 **value**, **writable**, **enumerable**, **configurable**.
@@ -553,7 +568,7 @@ Object.defineProperty(g, "x", {configurable:true});		// 报错
 ```
 ---
 
-#### 给 Object.prototype 添加一个不可枚举的 extend(o) 方法，该方法复制传入的对象的属性
+### 给 Object.prototype 添加一个不可枚举的 extend(o) 方法，该方法复制传入的对象的属性
 
 ```javascript
 Object.defineProperty(Object.prototype, "extend", {
@@ -574,7 +589,7 @@ Object.defineProperty(Object.prototype, "extend", {
 
 ---
 
-#### getter 和 setter 的老式 API
+### getter 和 setter 的老式 API
 - 在 ECMAScript5 被采纳之前，所有对象都拥有这4个方法
   - __lookupGetter__()
   - __lookupSetter__()
@@ -584,17 +599,17 @@ Object.defineProperty(Object.prototype, "extend", {
 
 ---
 
-#### 对象的3个属性
+### 对象的3个属性
 - 每一个对象都有与之相关的原型 (prototype) 、类 (class) 、可扩展性 (extensible attribute)
 
-##### 原型属性
+#### 原型属性
 - 通过对象直接量创建的对象使用 Object.prototype 作为它们的原型
 - 通过 new 创建的对象使用构造函数的 prototype 属性作为它们的原型
 - 通过 Object.create() 创建的对象使用第一个参数(可以是 null)作为它们的原型
 - 查询原型 Object.getPrototypeOf(o) , 在 ECMAScript3 中使用 o.constructor.prototype 检测
 - 检测一个对象是否是另一个对象的原型 isPrototypeOf()
 
-##### 类属性
+#### 类属性
 - 对象的类属性是一个字符串。ECMAScript3 和 ECMAScript5 都没有提供设置这个属性的方法。
 - 查询类属性只有一种间接的方法：默认的 toString() 方法返回 [object class]，提取此字符串第8个到倒数第二个位置之间的字符。
 - 很多对象重写了 toString() 方法，于是需要间接的调用 Function.call() 方法。
@@ -621,7 +636,7 @@ classOf(new f());				// "Object"
 
 ---
 
-##### 可扩展性
+#### 可扩展性
 - 对象的可扩展性用来表示是否可以给对象添加新属性。
 - 所有内置对象和自定义对象默认都是可扩展的，宿主对象的可扩展性由 js 引擎定义。
 - 判断对象是否是可扩展的 Object.isExtensible()
@@ -648,7 +663,7 @@ var o = Object.seal(Object.create(Object.freeze({
 
 ---
 
-#### 序列化对象
+### 序列化对象
 - 对象序列化指将对象的状态转换为字符串，或将字符串还原为对象
 - ECMAScript5 内置函数 JSON.stringify() 和 JSON.parse()
 - 对于 ECMAScript3 ，可以通过引入 json2.js 模块来使用这些函数，http://json.org/
@@ -661,9 +676,9 @@ var o = Object.seal(Object.create(Object.freeze({
 
 ---
 
-#### 数组
+### 数组
 
-##### 数组长度
+#### 数组长度
 - 每个数组有一个 length 属性，就是这个属性使其却别于常规的 javascript 对象。
 - length 维护的范围是 0 到 (2^32 - 2)
 
@@ -694,8 +709,8 @@ console.log(arr);				// [1, 2, 3]
 console.log(arr.length);		// 3
 ```
 
-##### 数组方法
-###### 数组元素的添加和删除
+#### 数组方法
+##### 数组元素的添加和删除
 - push() 尾部增加一个或多个元素，length 属性随之变化，返回数组的长度
 - pop() 尾部删除一个元素，length 属性减少1，返回被删除的元素
 - shift() 首部**删除一个**元素，length 属性减少1，返回被删除的元素
@@ -703,7 +718,7 @@ console.log(arr.length);		// 3
 - delete 运算符，删除指定元素，留下一个“空白”，length 属性不改变
 - splice() 插入、删除、替换数组元素的通用方法
 
-###### 其他一些数组方法
+##### 其他一些数组方法
 - join() 
   - 将数组中的元素转化为字符串并连接在一起，返回该字符串，**不改变原数组**。
   - 可以指定一个字符串来分隔各个元素，默认逗号。
@@ -743,13 +758,13 @@ console.log(a);							// [1, 2, 0, 3, 5]
 
 ---
 
-#### ECMAScript5 中的数组方法
+### ECMAScript5 中的数组方法
 - ECMAScript5 定义了9个新的数组方法来**遍历、映射、过滤、检测、简化、搜索**数组。
 - 大多数方法的第一个参数接收一个函数，并且对数组的每个元素(或一些元素)调用一次该函数
 - 调用提供的函数使用三个参数：数组元素、元素的索引、数组本身。通常只需要第一个参数
 - 数组方法的第二个参数可选。如果有，则调用的函数被看做是第二个参数的方法
 
-##### forEach()
+#### forEach()
 
 ```javascript
 var arr = [1, 2, 3, 4, 5];
@@ -768,7 +783,7 @@ console.log(arr);				// [ 2, 3, 4, 5, 6]
 - forEach() 无法在所有元素都传递个调用函数之前终止遍历。
 - 如要提前终止，必须把 forEach() 放在一个 try 语句中，并能抛出一个异常。
 
-##### map()
+#### map()
 - 返回一个新的数组，其元素为调用函数的返回值
 
 ```javascript
@@ -779,7 +794,7 @@ var result = arr.map(function(value) {
 console.log(result);
 ```
 
-##### filter()
+#### filter()
 - 返回一个新数组，该数组是调用的数组的一个子集
 - 传递的函数是用来逻辑判断的，返回 true 或 false
 - 如果返回 true 或能转化为 true ，则该元素就是子集的成员
@@ -804,7 +819,7 @@ a = a.filter(function() {
 });
 ```
 
-###### every() 和 some()
+#### every() 和 some()
 - 他们对数组元素应用指定的函数进行判定，返回 true 或 false
 - every() 当且仅当所有元素调用判定函数都返回 true ，它才返回 true
 - some() 有一个为 true ，就返回true
@@ -821,7 +836,7 @@ console.log(arr.some(function(value) {
 console.log(arr.some(isNaN));		// false
 ```
 
-##### reduce() 和 reduceRight()
+#### reduce() 和 reduceRight()
 - 使用指定的函数将数组元素进行组合，生成单个值
 - 第一次调用函数时，第一个参数是一个初始值，它就是传递给 reduce() 方法的第二个参数。在接下来的调用中，第一个参数就是上一次化简函数的返回值。
 - 当 reduce() 没有第二个参数时，它将使用数组的第一个元素作为初始值
@@ -850,7 +865,7 @@ var result = arr.reduceRight(function(x, y) {
 });
 ```
 
-##### indexOf() 和 lastIndexOf()
+#### indexOf() 和 lastIndexOf()
 
 ```javascript
 // 在数组中查找所有出现的 x ，并返回一个包含匹配索引的数组
@@ -870,7 +885,7 @@ function findAll(a, x) {
 }
 ```
 
-##### 组数类型
+#### 组数类型
 - 在 ECMAScript5 中使用 Array.isArray() 来判定
 - 在 ECMAScript3 中需要这样来判定
 
@@ -883,7 +898,7 @@ var isArray = Function.isArray || function(o) {
 
 ---
 
-#### 类数组对象
+### 类数组对象
 
 ```javascript
 var m = {};					// 从一个常规空对象开始
@@ -912,3 +927,218 @@ function isArrayLike(o) {
 }
 ```
 
+---
+
+### 函数
+有4中方式来调用 javascript 函数：
+- 作为函数
+- 作为方法
+- 作为构造函数
+- 通过他们的 call() 或 apply() 方法间接调用
+
+#### 函数调用
+- 在 ECMAScript3 和非严格的 ECMAScript5 下，函数调用的上下文是全局对象；在严格模式下，调用上下文是 undefined
+- 可以通过下面的函数来测试是否处于严格模式下
+
+```javascript
+var isStrict = (function() {
+	return !this;
+}());
+```
+
+#### 方法调用
+- 方法调用与函数调用有一个重要区别：调用上下文。
+- 如果嵌套函数作为方法调用，则 this 指向调用它的对象；如果嵌套函数作为函数调用，其 this 值是全局对象(非严格模式)或者 undefined
+- 关键字 this 没有作用域的限制，嵌套的函数不会从调用它的函数中继承 this
+- 若想在嵌套函数中访问外层函数的 this ,需要将 this 保存再一个变量里，这个变量和嵌套函数在同一个作用域里
+
+```javascript
+var o = {
+	m: function() {
+		var self = this;
+		console.log(this === o);
+		f();
+		function f() {
+			console.log(this);
+			console.log(self === o);
+		}
+	}
+};
+```
+
+#### 构造函数调用
+- 构造函数调用和普通函数调用以及方法调用在**实参处理**、**调用上下文**、**返回值**方面都有不同
+- 实参：如果构造函数没有形参，允许省略实参列表和圆括号
+- 上下文：构造函数调用创建一个新的空对象，这个对象继承自构造函数的 prototype 属性。构造函数试图初始化这个新创建的对象，构造函数可以使用 this 来引用这个新创建的对象。也就是说，在表达式 `new o.m()` 中调用上下文并不是 o 。
+- 返回值：如果构造函数显式地使用 return 语句返回一个对象，那么调用表达式的值就是这个对象。如果没有使用 return 或者使用了 return 语句但没有指定返回值或者返回一个原始类型，那么将使用初始化的新对象作为调用结果。
+
+#### 间接调用
+- call() 和 apply() 可以用来间接的调用函数。
+- 两个方法都允许显式的指定 this 值。也就是说，任何函数可以作为任何对象的方法来调用，哪怕这个函数不是那个对象的方法
+
+---
+
+### 函数的实参和形参
+
+#### 可变的实参列表：实参对象
+- 在函数体内，标识符 arguments 是指向实参对象的引用
+- 实参对象是一个类数组对象
+
+```javascript
+function max() {
+	var max = Number.NEGATIVE_INFINITY;
+	for (var i = 0; i < arguments.length; i++) {
+		if (max < arguments[i]) {
+			max = arguments[i];
+		}
+	}
+	return max;
+}
+```
+
+- 类似这种函数可以接收任意个数的实参，这种函数也称为“不定实参函数”
+- 不定实参函数的实参个数不能为零，一般包含固定个数的命名和必须参数，以及随后个数不定的可选实参
+
+#### callee 和 caller 属性
+- 在 ECMAScript5 的严格模式中对这两个属性的读写都会产生一个错误类型
+- 在非严格模式下，callee 指代当前正在执行的函数，caller 是非标准的，但大多数浏览器都实现了这个属性，它指代调用当前正在执行的函数的函数。
+
+---
+
+### call() 方法和 apply() 方法
+- 在 ECMAScript5 严格模式中， call() 和 apply() 的第一个实参都会变为 this 的值，哪怕传入的实参是原始值甚至是 null 或者 undefined
+- 在 ECMAScript3 或 非严格模式中，传入的 null 和 undefined 都会被全局对象替换，而其他原始值则会被相应的包装对象所替代
+- 对于 call() 第一个实参之后的所有实参就是要传入待调用函数的值
+- 对于 apply() 第一个实参之后的所有实参放入一个数组中
+
+```javascript
+// monkey-patching 运行时修改代码的方法
+function trace(o, m) {
+	var original = o[m];				// 在闭包中保存原始方法，使得能够在嵌套函数中访问到
+	o[m] = function() {
+		console.log("Entering: " + m);
+		var result = original.apply(this, arguments);
+		console.log("Exiting:" + m);
+		return result;
+	}
+}
+```
+
+### bind() 以及 currying (科里化)
+- bind() 将函数绑定到某个对象，并返回一个新的函数
+- 调用新的函数会把原函数当做该对象的方法来调用
+- 新的函数的 length 属性是绑定函数的形参减去绑定实参的个数
+
+```javascript
+function fff(m, n, p) {
+	return this.x + m + n + p;
+}
+
+var g = fff.bind({ x : 1 }, 3);
+g.length;			// 2
+g(5, 7);			// 16
+```
+
+- 科里化：假如一个方法需要多个参数，但是参数不全，那就返回一个新的方法，在这个新的方法里再传递剩余的参数。如上面的例子 fff 需要三个参数，先在函数 g 中绑定一个，以后调用就只需要2个参数。
+
+---
+
+### Function() 构造函数
+`var f = new Function("x", "y", "return x * y;");`  
+等价于  
+`var f = function(x, y) { return x * y; }`
+
+- Function() 构造函数允许 javascript 在运行时动态的创建并编译函数
+- 每次调用 Function() 构造函数都会解析函数体，并创建新的函数对象。因此在一个循环或者多次调用的函数中执行这个构造函数，执行效率低下
+- **Function() 所创建的函数不是使用词法作用域，函数体代码的编译总是在顶层函数(全局作用域)执行**
+
+---
+
+### 函数式编程
+问题：假设有一个数组，数组元素都是数字，计算这些元素的平均值和标准差。
+下面给出3中不同情况下的解法:
+
+```javascript
+// 使用非函数式编程
+var data = [1, 1, 3, 5, 5];
+
+// 计算平均值
+var total = 0;
+for (var i = 0; i < data.length; i++) total += data[i];
+var mean = total / data.length;		// 3
+
+// 计算标准差
+total = 0;
+for (var i = 0; i < length; i++) {
+	var deviation = data[i] - mean;
+	total += deviation * deviation;
+}
+var stddev = Math.sqrt(total / data.length);	// 1.7888...
+```
+
+```javascript
+// 函数式编程，使用内嵌函数 map() 和 reduce()
+var data = [1, 1, 3, 5, 5];
+// 自定义两个简单函数
+var sum = function(x, y) { return x + y; }
+var square = function(x) { return x * x; }
+
+var mean = data.reduce(sum) / data.length;	// 3
+var stddev = Math.sqrt(data.map(function(value) {
+	var deviation = value - mean;
+	return deviation * deviation;
+}).reduce(sum) / data.length);
+```
+
+```javascript
+// 在 ECMAScript3 下，通过自定义 map() 和 reduce() 来实现
+// 自定义 map() 和 reduce() 函数
+var map = Array.prototype.map ? function(a, f) {
+	return a.map(f);
+} : function(a, f) {
+	var results = [];
+	for (var i = 0, len = a.length; i < len; i++) {
+		if (i in a) results[i] = f.call(null, a[i], i, a);
+	}
+	return results;
+}
+
+var reduce = Array.prototype.reduce ?
+	function(a, f, initial) {
+		if (arguments.length > 2) return a.reduce(f,initial);
+		else return a.reduce(f);
+	}
+	: function(a, f, initial) {
+	var i = 0,
+		len = a.length,
+		accumulator;
+	if (arguments.length > 2) accumulator = initial;
+	else {
+		if (len == 0) throw TypeError("at least one element!");
+		while (i < len) {
+			if (i in a) {
+				accumulator = a[i++];
+				break;
+			} else i++;
+		}
+		if (i == len) throw TypeError();
+	}
+
+	while (i < len) {
+		if (i in a) {
+			accumulator = f.call(undefined, accumulator, a[i], i, a);
+			i++;
+		}
+	}
+	return accumulator;
+};
+
+var data = [1, 1, 3, 5, 5];
+var sum = function(x, y) { return x + y; }
+var square = function(x) { return x * x; }
+var mean = reduce(data, sum) / data.length;
+var deviations = map(data, function(x) {
+	return x - mean;
+});
+var stddev = Math.sqrt(reduce(map(deviations, square), sum) / data.length);
+```
