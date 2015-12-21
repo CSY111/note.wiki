@@ -56,6 +56,18 @@
 		- [bind() 以及 currying (科里化)](#bind-以及-currying-科里化)
 		- [Function() 构造函数](#function-构造函数)
 		- [函数式编程](#函数式编程)
+		- [高阶函数](#高阶函数)
+		- [不完全函数](#不完全函数)
+		- [记忆](#记忆)
+	- [类和模块](#类和模块)
+		- [类和构造函数](#类和构造函数)
+		- [js 中 java 式的类继承](#js-中-java-式的类继承)
+			- [累的扩充](#累的扩充)
+			- [自定义识别类型的函数 type()](#自定义识别类型的函数-type)
+			- [鸭式辨型](#鸭式辨型)
+		- [javascript 中的面向对象技术](#javascript-中的面向对象技术)
+			- [一个例子：集合类](#一个例子：集合类)
+			- [一个例子：枚举类型](#一个例子：枚举类型)
 
 <!-- /MarkdownTOC -->
 
@@ -1056,7 +1068,7 @@ g(5, 7);			// 16
 
 ### 函数式编程
 问题：假设有一个数组，数组元素都是数字，计算这些元素的平均值和标准差。
-下面给出3中不同情况下的解法:
+下面给出3种不同情况下的解法:
 
 ```javascript
 // 使用非函数式编程
@@ -1142,3 +1154,448 @@ var deviations = map(data, function(x) {
 });
 var stddev = Math.sqrt(reduce(map(deviations, square), sum) / data.length);
 ```
+
+---
+
+### 高阶函数
+- 就是操作函数的函数，它接收一个或多个函数作为参数，并返回一个新函数
+
+```javascript
+function not(f) {
+	return function() {
+		return !f.apply(this, arguments);
+	};
+}
+
+function even(x) {
+	return x % 2 == 0;
+}
+
+var odd = not(even);
+[1, 3, 5].every(odd);	// true
+```
+
+```javascript
+// f(g())
+function compose(f, g) {
+	return function() {
+		// 需要给 f() 传入一个参数，所以用 call()
+		// 需要给 g() 传入多个参数，所以用 apply()
+		return f.call(this, g.apply(this, arguments));
+	}
+}
+
+var square = function(x) { return x * x; }
+var sum = function(x, y) { return x + y; }
+var fg = compose(square, sum);
+fg(2, 3);		// 25
+```
+
+---
+
+### 不完全函数
+
+```javascript
+// 此函数将对象转为数组
+var array = function(a, n) {
+	return Array.prototype.slice.call(a, n || 0);
+}
+
+// 这个函数的实参传递至左侧
+var partialLeft = function(f) {
+	var args = arguments;
+	return function() {
+		var a = array(args, 1);
+		a = a.concat(array(arguments));
+		return f.apply(this, a);
+	}
+}
+
+// 这个函数的实参传递至右侧
+var partialRight = function(f) {
+	var args = arguments;
+	return function() {
+		var a = array(arguments);
+		a = a.concat(array(args, 1));
+		return f.apply(this, a);
+	}
+}
+
+// 这个函数的实参被用作模板，实参中的 undefined 被填充
+var partial = function(f /*, ... */) {
+	var args = arguments;
+	return function() {
+		var a = array(args, 1);
+		var i = 0, j = 0;
+		for (; i < a.length; i++) {
+			if (a[i] === undefined)
+				a[i] = arguments[j++];
+		}
+		a = a.concat(array(arguments, j));
+		return f.apply(this, a);
+	}
+}
+
+// 测试上面三个不完全函数
+var f = function(x, y, z) { return x * (y - z); };
+partialLeft(f, 2)(3, 4);		// -2: 2 * (3 - 4)
+partialRight(f, 2)(3, 4);		// 6: 3 * (4 - 2)
+partial(f, undefined, 2)(3, 4);	// -6: 3 * (2 - 4)
+
+// 使用不完全调用的组合来求平均值和标准差
+var data = [1, 1, 3, 5, 5];			// 要处理的数据
+var sum = function(x, y) { return x + y; }	// 两个初等函数
+var product = function(x, y) { return x * y; }
+var neg = partial(product, -1);		// 定义其他函数 
+var square = partial(Math.pow, undefined, 2);
+var sqrt = partial(Math.pow, undefined, 0.5);
+var reciprocal = partial(Math.pow, undefined, -1);
+
+// 所有的函数调用都不带运算符
+var mean = product(reduce(data, sum), reciprocal(data.length));
+var stddev = sqrt(product(reduce(map(data, compose(square, partial(sum, neg(mean)))), sum), reciprocal(data.length)));
+```
+
+---
+
+### 记忆
+- 下面的代码展示了一个高阶函数，memorize() 函数接收一个函数作为参数，并返回带有记忆能力的函数
+
+```javascript
+function memorize(f) {
+	var cache = {};
+	return function() {
+		var key = arguments.length + Array.prototype.join.call(arguments, ",");
+		if (key in cache) return cache[key];
+		else return cache[key] = f.apply(this, arguments);
+	}
+}
+
+// 求最大公约数
+function gcd(a, b) {		// 这里省略对 a 和 b 的类型检查
+	var t;					// 临时变量用来存储交换数值
+	if (a < b) t = b, b = a, a = t;	// 确保 a >= b
+	while (b != 0) t = b, b = a % b, a = t;
+	return a;
+}
+
+var gcdmemo = memorize(gcd);
+gcdmemo(85, 187);		// 17
+
+// 当我们写一个递归函数时，往往需要实现记忆功能
+// 我们更希望调用实现了记忆功能的函数，而不是原递归函数
+var factorial = memorize(function(n) {
+	return (n <= 1) ? 1 : n * factorial(n - 1);
+});
+factorial(5);			// 120 对于4~1也有缓存
+```
+
+- 记忆只是一种编程技巧，本质上是牺牲算法的空间复杂度以换取更优的时间复杂度。在客户端 js 中代码的时间复杂度往往成为瓶颈，因此大多数情况下这种牺牲空间换取时间以提升执行效率的做法是非常可取的
+
+---
+
+## 类和模块
+
+### 类和构造函数
+需求：实现一个能表示值的范围的类
+
+```javascript
+// 工厂方法
+function inherit(p) {
+    if (p == null) throw TypeError(); // p must be a non-null object
+    if (Object.create)                // If Object.create() is defined...
+        return Object.create(p);      //    then just use it.
+    var t = typeof p;                 // Otherwise do some more type checking
+    if (t !== "object" && t !== "function") throw TypeError();
+    function f() {};                  // Define a dummy constructor function.
+    f.prototype = p;                  // Set its prototype property to p.
+    return new f();                   // Use f() to create an "heir" of p.
+}
+
+function rang(from, to) {
+	var r = inherit(rang.methods);
+	r.from = from;
+	r.to = to;
+	return r;
+}
+
+rang.methods = {
+	includes: function(x) {
+		return this.from <= x && x <= this.to;
+	},
+	foreach: function(f) {
+		for (var i = Math.ceil(this.from); i <= this.to; i++)
+			f(i);
+	},
+	toString: function() {
+		return "(" + this.from + "..." + this.to + ")";
+	}
+};
+
+var r = rang(1, 4.1);
+r.includes(3);
+r.foreach(console.log);
+console.log(r.toString());
+```
+
+```javascript
+// 使用构造函数来定义类
+function Range(from, to) {
+	this.from = from;
+	this.to = to;
+}
+
+Range.prototype = {
+	includes: function(x) {
+		return this.from <= x && x <= this.to;
+	},
+	foreach: function(f) {
+		for (var i = Math.ceil(this.from); i <= this.to; i++) f(i);
+	},
+	toString: function() {
+		return "(" + this.from + "..." + this.to + ")";
+	}
+};
+
+var r = new Range(1, 5.1);
+r.includes(7);
+r.foreach(console.log);
+console.log(r);
+```
+
+- 注意两种方式的几处区别：
+  - 函数的命名：构造函数的首字母大写
+  - 调用：调用构造函数时有 new 关键字
+  - 在构造函数中不必调用 inherit() 或其他什么逻辑来创建对象。在调用构造函数之前就已经创建了新对象，通过 this 关键字可以获取这个新对象。Rang() 构造函数只不过是初始化 this (将构造函数作为新创建的对象的方法调用一次)，最后返回这个新对象。
+  - 原型对象的命名：第一段示例代码中的原型是 rang.methods ，这种命名方式很方便具有很好的语义，但过于随意。第二段代码中的原型是 Range.prototype ，这是一个强制命名
+
+  #### constructor 属性
+  - 每个 js 函数(ECMAScript5 中的 bind() 方法返回的函数除外)都自动拥有一个 prototype 属性。这个属性的值是一个对象，这个对象包含唯一一个不可枚举属性 constructor ,constructor 属性的值是一个函数对象(默认情况下就是该构造函数)
+
+```javascript
+function F() {}
+var c = F.prototype.constructor;
+console.log(c === F);		// true
+```
+
+- 在上节的示例代码中定义的 Rang 类重写了 Range.prototype 对象。这个新定义的原型对象的 constructor 属性将会变为指向 Object 构造函数。可以显式添加来修正这个问题：
+
+```javascript
+Range.prototype = {
+	constructor: Range,		// 显式设置构造函数反向引用
+	includes: function(x) {
+		return this.from <= x && x <= this.to;
+	},
+	foreach: function(f) {
+		for (var i = Math.ceil(this.from); i <= this.to; i++) f(i);
+	},
+	toString: function() {
+		return "(" + this.from + "..." + this.to + ")";
+	}
+};
+```
+
+- 另一种解决方法是扩展预定义的原型对象，给原型对象添加方法，而不重写之：
+
+```javascript
+Range.prototype.includes = function(x) {
+	return this.from <= x && x <= this.to;
+};
+Range.prototype.foreach = function(f) {
+	for (var i = Math.ceil(this.from); i < this.to; i++) f(i);
+};
+Range.prototype.toString = function() {
+	return "(" + this.from + "..." + this.to + ")";
+}
+```
+
+### js 中 java 式的类继承
+
+#### 累的扩充
+
+```javascript
+// 1. 给 Number 类添加 times 方法
+Number.prototype.times = function(f, context) {
+	var n = Number(this);
+	for (var i = 0; i < n; i++) {
+		f.call(context, i);
+	}
+};
+
+var n = 3;
+n.times(function(n) {
+	console.log(n + "hello");
+});
+
+// 如果不存在 ES5 的 String.trim() 方法，就定义它
+String.prototype.trim = String.prototype.trim || function() {
+	if (!this) return;
+	return this.replace(/^\s+|\s+$/g, "");
+}
+var str = "   I Love You   ";
+str.trim();
+
+// 返回函数的名字，如果它有 name 属性，则直接使用 name 属性
+// 否则，将函数转换为字符串然后从中提取名字
+// 如果是没有名字的函数，则返回一个空字符串
+Function.prototype.getName = function() {
+	return this.name || this.toString().match(/function\s*([^()*]\(/)[1];
+}
+
+function fff3() {}
+fff3.getName();
+```
+
+#### 自定义识别类型的函数 type()
+
+```javascript
+function type(o) {
+	var t, c, n;		// type, class, name
+
+	// 处理 null 值的特殊情形
+	if (o === null) return "null";
+
+	// 处理 NaN 的特殊情形
+	if (o !== o) return "nan";
+
+	// 识别出原始类型和函数
+	if ((t = typeof o) !== "object") return t;
+
+	// 识别大多数内置函数
+	if ((c = classOf(o)) !== "Object") return c;
+
+	// 如果对象构造函数的名字存在的话，就返回它
+	if (o.constructor && typeof o.constructor === "function" &&
+		(n = o.constructor.getName())) return n;
+
+	// 其他类型一律返回 "Object"
+	return "Object";
+}
+
+function classOf(o) {
+	return Object.prototype.toString().call(o).slice(8, -1);
+}
+
+Function.prototype.getName = function() {
+	return this.name || this.toString().match(/function\s*([^(]*)\(/)[1];
+}
+```
+
+---
+
+#### 鸭式辨型
+- 在 js 中很多函数都不做对象的类型检查，而只关心这些对象能做什么。例如，Array 和 String 的 prototype 上的方法就被特意设计成了鸭子类型。这些方法不对 this 的类型做任何校验。这也是为什么 arguments 能冒充数组调用 push 方法
+- 下面提供3种方法，将**“方法”**变为**“函数”**
+
+```javascript
+// Function.prototype.unCurrying = function() {
+// 	var self = this;
+// 	return function() {
+// 		return self.apply(arguments[0], Array.prototype.slice.call(arguments, 1));
+// 	}
+// }
+
+// Function.prototype.unCurrying = function() {
+//     var self = this;
+//     return function() {
+//        return Function.prototype.call.apply(self, arguments);
+//     }
+// }
+
+Function.prototype.unCurrying = function() {
+	return this.call.bind(this);
+}
+
+// 测试
+var push = Array.prototype.push.unCurrying();
+var o = {};
+push(o, 1, 2, 3);
+
+var map = Array.prototype.map.unCurrying();
+map([1, 2, 3], function(n) {
+	return n * n;
+});
+```
+
+---
+
+### javascript 中的面向对象技术
+
+#### 一个例子：集合类
+
+```javascript
+function Set() {
+	this.values = {};
+	this.n = 0;
+	this.add.apply(this, arguments);
+}
+
+Set.prototype.add = function() {
+	for (var i = 0; i < arguments.length; i++) {
+		var val = arguments[i];
+		var str = Set._v2s(val);
+		if (!this.values.hasOwnProperty(str)) {
+			this.values[str] = val;
+			this.n++;
+		}
+	}
+	return this;
+}
+
+Set.prototype.remove = function() {
+	for (var i = 0; i < arguments.length; i++) {
+		var val = arguments[i];
+		var str = Set._v2s(val);
+		if (this.value.hasOwnProperty(str)) {
+			delete this.values[str];
+			this.n--;
+		}
+	}
+	return this;
+}
+
+Set.prototype.foreach = function(f, context) {
+	for (var s in this.values) {
+		if (this.values.hasOwnProperty(s))
+			f.call(context, this.values[s]);
+	}
+}
+
+Set.prototype.size = function() {
+	return this.n;
+}
+
+Set.prototype.contains = function(value) {
+	return  this.values.hasOwnProperty(Set._v2s(value));
+}
+
+// 这是一个内部函数
+var Set._v2s = function(val) {
+	switch(val) {
+		case undefined: return 'u';
+		case null: return 'n';
+		case true: return 't';
+		case false: return 'f';
+		default: switch (typeof val) {
+			case 'number': return '#' + val;
+			case 'string': return '"' + val;
+			default: return '@' + objectId(val);
+		}
+	}
+
+	// 针对不同的对象，返回不同的字符串
+	// 对于同一对象，总是返回相同的字符串
+	// 为了达标目的，给 o  创建了一个属性，体会是如何实现的！！
+	function objectId(o) {
+	    var prop = '&*%**^*&&*';
+	    if (!o.hasOwnProperty(prop))
+	    	o[prop] = Set._v2s.next++;
+	    return o[prop];
+	}
+}
+
+Set._v2s.next = 100;	// 设置初始的 id 值
+```
+
+#### 一个例子：枚举类型
+
