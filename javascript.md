@@ -22,8 +22,7 @@
 		- [属性枚举](#属性枚举)
 		- [属性 getter 和 setter](#属性-getter-和-setter)
 		- [属性的特性](#属性的特性)
-	- [```](#-1)
-		- [给 Object.prototype 添加一个不可枚举的 extend(o) 方法，该方法复制传入的对象的属性](#给-objectprototype-添加一个不可枚举的-extendo-方法，该方法复制传入的对象的属性)
+			- [复制属性的特性](#复制属性的特性)
 		- [getter 和 setter 的老式 API](#getter-和-setter-的老式-api)
 		- [对象的3个属性](#对象的3个属性)
 			- [原型属性](#原型属性)
@@ -59,15 +58,14 @@
 		- [高阶函数](#高阶函数)
 		- [不完全函数](#不完全函数)
 		- [记忆](#记忆)
-	- [类和模块](#类和模块)
-		- [类和构造函数](#类和构造函数)
-		- [js 中 java 式的类继承](#js-中-java-式的类继承)
-			- [累的扩充](#累的扩充)
+		- [类和模块](#类和模块)
+			- [类和构造函数](#类和构造函数)
+			- [类的扩充](#类的扩充)
 			- [自定义识别类型的函数 type()](#自定义识别类型的函数-type)
 			- [鸭式辨型](#鸭式辨型)
-		- [javascript 中的面向对象技术](#javascript-中的面向对象技术)
-			- [一个例子：集合类](#一个例子：集合类)
-			- [一个例子：枚举类型](#一个例子：枚举类型)
+			- [javascript 中的面向对象技术](#javascript-中的面向对象技术)
+				- [一个例子：集合类](#一个例子：集合类)
+				- [一个例子：枚举类型](#一个例子：枚举类型)
 
 <!-- /MarkdownTOC -->
 
@@ -578,11 +576,11 @@ var g = {};
 Object.defineProperty(g, "x", {configurable:false});
 Object.defineProperty(g, "x", {configurable:true});		// 报错
 ```
----
 
-### 给 Object.prototype 添加一个不可枚举的 extend(o) 方法，该方法复制传入的对象的属性
+#### 复制属性的特性
 
 ```javascript
+// 给 Object.prototype 添加一个不可枚举的 extend(o) 方法，该方法复制传入的对象的属性
 Object.defineProperty(Object.prototype, "extend", {
 	writable: true,
 	enumerable: false,
@@ -1294,9 +1292,9 @@ factorial(5);			// 120 对于4~1也有缓存
 
 ---
 
-## 类和模块
+### 类和模块
 
-### 类和构造函数
+#### 类和构造函数
 需求：实现一个能表示值的范围的类
 
 ```javascript
@@ -1409,9 +1407,7 @@ Range.prototype.toString = function() {
 }
 ```
 
-### js 中 java 式的类继承
-
-#### 累的扩充
+#### 类的扩充
 
 ```javascript
 // 1. 给 Number 类添加 times 方法
@@ -1519,9 +1515,9 @@ map([1, 2, 3], function(n) {
 
 ---
 
-### javascript 中的面向对象技术
+#### javascript 中的面向对象技术
 
-#### 一个例子：集合类
+##### 一个例子：集合类
 
 ```javascript
 function Set() {
@@ -1597,5 +1593,7 @@ var Set._v2s = function(val) {
 Set._v2s.next = 100;	// 设置初始的 id 值
 ```
 
-#### 一个例子：枚举类型
+---
+
+##### 一个例子：枚举类型
 
