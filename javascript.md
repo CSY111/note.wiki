@@ -66,6 +66,9 @@
 			- [javascript 中的面向对象技术](#javascript-中的面向对象技术)
 				- [一个例子：集合类](#一个例子：集合类)
 				- [一个例子：枚举类型](#一个例子：枚举类型)
+			- [关于赋值的一些问题](#关于赋值的一些问题)
+		- [子类](#子类)
+			- [定义子类](#定义子类)
 
 <!-- /MarkdownTOC -->
 
@@ -266,7 +269,7 @@ console.log(arr.length);		// 2
 - javascript 的 for/in 与 java 不同(见示例1)
 
 ```java
-// 示例1
+// 示例1: java
 	int[] arr = new int[]{1, 2, 3, 4};
 	for (int i : arr) {
 		System.out.println(i);		// 1	2	3	4 将值赋给临时变量i
@@ -274,7 +277,7 @@ console.log(arr.length);		// 2
 ```
 
 ```javascript
-// 示例1
+// 示例2: javascript
 var arr = [1, 2, 3, 4];
 for (i in arr) {
 	console.log(i);			// 0	1	2	3 将对象的属性赋给变量i
@@ -1597,3 +1600,179 @@ Set._v2s.next = 100;	// 设置初始的 id 值
 
 ##### 一个例子：枚举类型
 
+```javascript
+// 自定义枚举类型
+function enumeration(nameToValues) {
+	var enumeration = function() { throw "Can't Instantiate Enumerations"; };
+
+	var proto = enumeration.prototype = {
+		constructor: enumeration,		// 标志类型
+		toString: function() { return this.name; },
+		valueOf: function() { return this.value; },
+		toJSON: function() { return this.name; }
+	};
+
+	enumeration.values = [];
+
+	// 依据传给的实参对象，来创建枚举类的实例
+	for (name in nameToValues) {
+		var e = inherit(proto);
+
+		// 下面几行是用 ** . **还是** [] **很重要！！:
+		// 用 []：数据在运行时传入，比如作为参数
+		// 不用 []：事先没有定义的变量不能写入[]
+		// 总结来说，** . **在编译时绑定，** [] **在运行时绑定，优先用 . ，传入而来的用 []
+		e.name = name;
+		e.value = nameToValues[name];
+		enumeration[name] = e;
+		enumeration.values.push(e);
+	}
+
+	enumeration.foreach = function(f, c) {
+		for (var i = 0; i < this.values.length; i++)
+			f.call(c, this.values[i]);
+	}
+
+	return enumeration;
+}
+
+// 测试
+var Coin = enumeration({"Yijiao": 1, "Wujiao": 5, "Yiyuan": 10});
+var c = Coin.Wujiao;
+console.log(c);						// { [Number: 5] name: 'wujiao', value: 5 });
+console.log(c == 5);				// true：自动转换，且比较的是对象的 valueOf() 的结果
+console.log(c === 5);				// false
+console.log(c instanceof Coin);			// true
+console.log(c.constructor === Coin);		// true
+console.log(c + Coin.Yiyuan * 2);		// 25
+console.log(String(c) + ": " + c);		// 连接为字符串时默认使用对象的 valueOf()
+```
+
+```javascript
+// 模拟牌
+// 定义一个表示“一张牌”的类
+function Card(suit, rank) {
+	this.suit = suit;
+	this.rank = rank;
+}
+
+// 使用枚举类型定义花色和点数
+Card.Suit = enumeration({Clubs: 1, Diamonds: 2, Hearts: 3, Spade: 4});
+Card.Rank = enumeration({Two: 2, Three: 3, Four: 4, Five: 5, Six: 6, Seven: 7, Eight: 8,
+						Nine: 9, Ten: 10, Jack: 11, Queen: 12, King: 13, Ace: 14});
+
+// 定义用以描述牌的文本
+Card.prototype.toString = function() {
+	return this.rank.toString() + " of " + this.suit.toString();
+}
+
+// 比较两张牌的大小
+Card.prototype.compareTo = function(that) {
+	if (this.rank < that.rank) return -1;
+	if (this.rank > that.rank) return 1;
+	return 0;
+}
+
+// 以扑克牌的规则排序的函数
+Card.orderByRank = function(a, b) {
+	return a.compareTo(b);
+}
+
+// 以桥牌的规则排序的函数
+Card.orderBySuitAndRank = function(a, b) {
+	if (a.suit < b.suit) return -1;
+	if (a.suit > b.suit) return 1;
+	if (a.rnak < b.rank) return -1;
+	if (a.rank > b.rank) return 1;
+	return 0;
+}
+
+// 定义一个表示“一副牌”的类
+function Deck() {
+	var cards = this.cards = [];	// 关于连续赋值见下面的讨论
+	Card.Suit.foreach(function(s) {
+		Card.Rank.foreach(function(r) {
+			cards.push(new Card(s, r));
+		});
+	});
+}
+
+// 洗牌：遍历每张牌，用牌的总个数范围类的某张牌来替换当前遍历的牌
+Deck.prototype.shuffle = function() {
+	var cards = this.cards, len = cards.length;
+	for (var i = 0; i < len; i++) {
+		var r = Math.floor(Math.random() * len), temp;
+		temp = cards[i], cards[i] = cards[r], cards[r] = temp;
+	}
+	return this;
+}
+
+// 发牌：splice (该函数会改变原来的数组)
+Deck.prototype.deal = function(n) {
+	var cards = this.cards;
+	if (n > cards.length) throw "Out of cards";
+	return cards.splice(cards.length - n, n);
+}
+
+// 测试
+var deck = new Deck();
+console.log(deck.cards);
+deck.shuffle();
+console.log(deck.cards);
+console.log(deck.deal(13));
+```
+
+#### 关于赋值的一些问题
+- 变量赋值的两种情况：基本数据类型(number, boolean, string)和引用数据类型 ({}, [], function)
+- 下面的示例体现了将引用引用数据类型赋值给变量的情形
+
+```javascript
+function test1() {
+	var a = {}, b = a;	// a 和 b 两个变量持有相同的引用，即{}
+	a['com'] = {};		// 通过 a 变量向 {} 中添加一个属性，b 也可以访问到
+	a = {};				// ！！ 此句改变了 a 所持有的引用，a 指向了另外一个对象
+	a['momo'] = {};		// 于是这里的改变不会影响到 b
+	a = {};
+	console.log(a);		// {}
+	console.log(b);		// { com: {} }
+}
+
+function test2() {
+	var a = {}, b = a;
+	a['com'] = {};
+	a['momo'] = {};
+	console.log(a);		// { com: {}, momo: {} }
+	console.log(b);		// { com: {}, momo: {} }
+}
+```
+
+- 首先关于赋值：以 “=” 连接起来形如 `a = b` 称为赋值表达式。其中，左操作数 a 是变量或者对象属性或数组元素，**整个赋值表达式的值是右操作数的值**。
+- 连续赋值的问题：关键是弄清求值顺序(order of evaluation)和运算符结合性(associativity)
+- js 的求值顺序都是从左到右，赋值运算符的结合性是从右到左，但**赋值运算符的结合性不会影响求值顺序**
+
+```javascript
+var a = { n: 1 };
+var b = a;
+a.x = a = { n: 2 };		// *
+// 由赋值运算符的结合性知道 * 语句等价于 a.x = (a = { n: 2 });
+// 再由求值顺序知道 * 语句的第一个 a 还没有被重写，仍然与 b 指向同一个引用
+
+console.log(a);		// { n: 2 }
+console.log(b);		// { n: 1, x: { n: 2 } }
+console.log(a.x);	// undefined
+```
+
+---
+
+### 子类
+
+#### 定义子类
+- 首先要确保子类的原型对象继承自父类的原型对象，通过 inherit() 函数可以这样实现
+
+```javascript
+B.prototype = inherit(A.prototype);
+B.prototype.constructor = B;
+```
+
+```javascript
+```
